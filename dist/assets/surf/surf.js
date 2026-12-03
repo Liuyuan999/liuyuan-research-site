@@ -5,10 +5,10 @@ const blue='#2456b0',teal='#087e83',gold='#cf8524',ink='#183451',grid='#e3eaf1',
 function el(tag,attrs={},label){const e=document.createElementNS(SVG_NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(label!==undefined)e.textContent=label;return e;}
 function add(root,tag,attrs,label){const e=el(tag,attrs,label);root.append(e);return e;}
 function line(root,x1,y1,x2,y2,color=grid,dash){return add(root,'line',{x1,y1,x2,y2,stroke:color,...(dash?{'stroke-dasharray':dash}:{})});}
-function plot(root,{W=440,H=260,xmax=1,ymax=1,xlabel='w',ylabel='',xticks=[0,.5,1],yticks=[0,.5,1],log=false}={}){
+function plot(root,{W=440,H=260,xmax=1,ymax=1,xlabel='w',ylabel='',xticks=[0,.5,1],yticks=[0,.5,1]}={}){
  const narrow=window.matchMedia('(max-width: 620px)').matches; if(narrow&&W>440){W=440;H=215;} root.setAttribute('viewBox',`0 0 ${W} ${H}`); root.replaceChildren();const left=narrow?64:55,right=22,top=30,bottom=narrow?54:47; const tickFont=narrow?18:14,labelFont=narrow?19:15;
- const x=v=>left+(W-left-right)*v/xmax,y=v=>H-bottom-(H-bottom-top)*(log?(Math.log10(Math.max(1e-6,v))+6)/6:v/ymax);
- for(const tick of yticks){line(root,left,y(tick),W-right,y(tick));add(root,'text',{x:left-9,y:y(tick)+4,'text-anchor':'end',fill:muted,'font-size':tickFont},log?'10'+({'1':'⁰','0.01':'⁻²','0.0001':'⁻⁴','0.000001':'⁻⁶'}[String(tick)]||''):String(tick));}
+ const x=v=>left+(W-left-right)*v/xmax,y=v=>H-bottom-(H-bottom-top)*(v/ymax);
+ for(const tick of yticks){line(root,left,y(tick),W-right,y(tick));add(root,'text',{x:left-9,y:y(tick)+4,'text-anchor':'end',fill:muted,'font-size':tickFont},String(tick));}
  for(const tick of xticks){line(root,x(tick),H-bottom,x(tick),H-bottom+5,muted);add(root,'text',{x:x(tick),y:H-bottom+23,'text-anchor':'middle',fill:muted,'font-size':tickFont},String(tick));}
  line(root,left,top,left,H-bottom,ink);line(root,left,H-bottom,W-right,H-bottom,ink);
  add(root,'text',{x:W-right,y:H-7,'text-anchor':'end',fill:ink,'font-size':labelFont},xlabel);
@@ -49,7 +49,7 @@ const fmt=v=>v.toFixed(3),sci=v=>v<1e-12?'0':v.toExponential(2);
   const root=lab.querySelector('[data-refine-cdf]'),p=plot(root,{H:280,ylabel:'Front fraction'});
   path(root,Array.from({length:301},(_,i)=>[i/300,phi(i/300)]),p,teal,3);path(root,Array.from({length:301},(_,i)=>[i/300,interpolateGrid(h.cdf,i/300)]),p,blue,2,'6 4');
   h.weights.forEach(w=>add(root,'circle',{cx:p.x(w),cy:p.y(interpolateGrid(h.cdf,w)),r:3.5,fill:blue,stroke:'white','stroke-width':1}));
-  const errorRoot=lab.querySelector('[data-refine-error]'),ep=plot(errorRoot,{H:280,xmax:60,xticks:[0,20,40,60],log:true,yticks:[1,.01,.0001,.000001],xlabel:'Outer round t',ylabel:'CDF error · log scale'});
+  const errorRoot=lab.querySelector('[data-refine-error]'),ep=plot(errorRoot,{H:280,xmax:60,ymax:.5,xticks:[0,20,40,60],yticks:[0,.1,.2,.3,.4,.5],xlabel:'Outer round t',ylabel:'CDF error'});
   line(errorRoot,ep.x(0),ep.y(floor),ep.x(60),ep.y(floor),'#8a97a4','4 5');path(errorRoot,history.slice(0,t+1).map(z=>[z.t,z.cdfError]),ep,blue,3);add(errorRoot,'circle',{cx:ep.x(t),cy:ep.y(h.cdfError),r:5,fill:gold});
   put('[data-refine-observation]',`Round ${t}: ${N+1} slots use ${inner.value==='exact'?'exact scalarized solutions':inner.value+' gradient '+(+inner.value===1?'step':'steps')+' per slot'}. Increase N to improve the geometric resolution; advance rounds to refine the current estimate.`);
   lab.dataset.round=t;lab.dataset.cdfError=h.cdfError;lab.dataset.innerError=h.innerError;lab.dataset.floor=floor;
