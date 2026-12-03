@@ -39,6 +39,7 @@ jobs:
           node --check dist/assets/site.js
           node --check dist/assets/surf/surf.js
           node --check dist/assets/surf/surf-math.mjs
+          node --check dist/assets/surf/surf-refinement-math.mjs
           node checks/surf.mjs
       - name: Upload website
         uses: actions/upload-pages-artifact@v5.0.0

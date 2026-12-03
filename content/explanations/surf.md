@@ -28,17 +28,7 @@ University of Rochester · NeurIPS 2026
 
 <a id="moo"></a>
 
-**Multi-objective optimization (MOO)** minimizes competing losses over a feasible set $\mathcal U$:
-
-$$
-\min_{\mathbf u\in\mathcal U}\mathbf h(\mathbf u)=[h_1(\mathbf u);\ldots;h_M(\mathbf u)].
-$$
-
-**Linear scalarization** combines the $M$ losses $h_m$ into one objective:
-
-$$
-\operatorname{LS}_{\mathbf h}(\mathbf u;\mathbf w)=\sum_{m=1}^M w_mh_m(\mathbf u),\qquad w_m\geq0,\quad\sum_{m=1}^M w_m=1.
-$$
+**Multi-objective optimization (MOO)** minimizes competing losses: $\min_{\mathbf u\in\mathcal U}\mathbf h(\mathbf u)=[h_1(\mathbf u);\ldots;h_M(\mathbf u)]$. **Linear scalarization** combines them as $\operatorname{LS}_{\mathbf h}(\mathbf u;\mathbf w)=\sum_{m=1}^M w_mh_m(\mathbf u)$, with $w_m\geq0$ and $\sum_mw_m=1$.
 
 Different users may favor different trade-offs on the **Pareto front (PF)**, where improving one loss requires worsening another. Providing a collection of models lets users choose among these compromises. A **preference distribution** describes how densely the collection should represent different regions of the front.
 
@@ -54,14 +44,14 @@ The **parameter $p$ controls distortion in the weight-to-front map**. Increasing
 
 ![The fixed quadratic front with uniform-weight points in blue and equal-arc points in green.](../../dist/assets/surf/interactive-illustration-preview.png)
 
-*Shown at $p=9$ with 10 solutions per rule ($N=9$). Blue points use uniform weights; green points use equal arc-length positions.*
+*Shown at $p=9$ with 10 solutions per rule ($N=9$). Blue points use uniform weights and green points use equal arc-length positions. Both axes have the same unit scale. Equal spacing is measured along the curve.*
 
 **Takeaways.** More samples provide more choices, while the weight-to-front map determines where those choices fall. Equal arc-length targets correct the clustering produced by uniform weights. The arc-gap CV readout measures the relative variation in the blue points' traveled distances, so zero means equal arc-length gaps.
 
 <details>
 <summary>The exact quadratic example from Appendix F.1</summary>
 
-For scalar $x\in[0,1]$, the raw objectives and exact scalarized solution are
+In this one-dimensional example, the paper denotes the decision variable by $x\in[0,1]$, playing the role of $\mathbf u$ in the general formulation. The raw objectives and exact scalarized solution are
 
 $$
 h_1^p(x)=\frac{\sqrt p}{2}(x-1)^2,\qquad h_2(x)=\frac{x^2}{2},\qquad x_w^*=\frac{\sqrt p\,w}{1+(\sqrt p-1)w}.
@@ -93,11 +83,11 @@ $$
 h_m(\mathbf u)=f_m(g(\mathbf u)),\qquad m=1,\ldots,M.
 $$
 
-Each $f_m$ is strongly convex in the hidden variable $\mathbf x$. Thus, an objective can be nonconvex in the original parameterization while having a strongly convex representation in another space.
+Each $f_m$ is strongly convex in the hidden variable $\mathbf x$. The bold $\mathbf x$ denotes hidden coordinates; the scalar $x$ above is the decision variable of the one-dimensional example. Thus, an objective can be nonconvex in the original parameterization while having a strongly convex representation in another space.
 
 ![The original parameter space and hidden convex space, connected by the bijection g.](https://arxiv.org/html/2605.20619v2/figures/parameter_space.png)
 
-*The change of coordinates preserves objective values. Under Assumption 1, weighted sums have unique minimizers, and sweeping the simplex reaches the entire Pareto front. [Proposition 1 and Figure 4](https://arxiv.org/html/2605.20619v2#S2).*
+*The change of coordinates preserves objective values. Under [Assumption 1](https://arxiv.org/html/2605.20619v2#Thmassumption1), weighted sums have unique minimizers, and sweeping the simplex reaches the entire Pareto front. [Proposition 1 and Figure 4](https://arxiv.org/html/2605.20619v2#S2).*
 
 This gives the geometric basis for steering: a weight selects a well-defined Pareto point. The remaining task is to determine how far that point moves when the weight changes. KL-regularized tabular reinforcement learning provides a concrete hidden-space construction, developed in the [reinforcement learning application](#applications).
 
@@ -119,7 +109,7 @@ $$
 w\ \longmapsto\ \mathbf u_w^*=\arg\min_{\mathbf u\in\mathcal U}\operatorname{LS}_{\mathbf h}(\mathbf u;w)\ \longmapsto\ \mathbf f_{\rm PF}(w)=\mathbf h(\mathbf u_w^*).
 $$
 
-Return to the [quadratic example](#interactive) with $p=9$. Here the decision is scalar $x$, and $x_w^*=3w/(1+2w)$. We now measure distances in the raw objective coordinates $(h_1^9(x),h_2(x))$. At $w=0.25$, the optimum is $x_w^*=0.5$, giving the front point $(0.375,0.125)$.
+Return to the [quadratic example](#interactive) with $p=9$. Here the decision is scalar $x$, and $x_w^*=3w/(1+2w)$. We now measure distances in the raw objective coordinates $(h_1^9(x),h_2(x))$. Both axes use the same unit scale, so the displayed geometry preserves these distances. At $w=0.25$, the optimum is $x_w^*=0.5$, giving the front point $(0.375,0.125)$.
 
 [Open the linked weight, speed, and CDF demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#weight-dial)
 
@@ -145,7 +135,7 @@ $$
 s(w):=\int_0^w v(p)\,\mathrm dp.
 $$
 
-Here $p$ is the integration variable, and $s(1)$ is the total front length. Dividing by that total turns the traveled distance into a fraction of the front:
+Here $p$ is a dummy integration variable; it is separate from the distortion parameter in the quadratic example. The value $s(1)$ is the total front length. Dividing by that total turns the traveled distance into a fraction of the front:
 
 $$
 \Phi(w):=\frac{s(w)}{s(1)}.
@@ -171,10 +161,43 @@ $$
 
 This is the **inverse-CDF rule** for equal arc-length coverage. It selects smaller weight increments where traversal is fast and larger increments where traversal is slow. Advancing by equal front fractions in the demonstration shows the result: each step covers the same front distance, while the weight increments adjust to the local traversal speed.
 
+### From a preferred trade-off to its weight
+
+Uniform coverage chooses $q_n=n/N$. A user can instead request a particular front position $q_n\in[0,1]$ and set $w_n=\Phi^{-1}(q_n)$, as in the paper's [preference-aware sampling rule](https://arxiv.org/html/2605.20619v2#S1). Here $q_n$ expresses the preference as a fraction of front length, while $\Phi$ describes the geometry needed to translate that request into a weight.
+
+Consider a symmetric quadratic with decision $\mathbf u=[u_1;u_2]\in\mathbb R^2$:
+
+$$
+h_1(\mathbf u)=\frac{u_1^2+4u_2^2}{5},\qquad h_2(\mathbf u)=\frac{4(1-u_1)^2+(1-u_2)^2}{5}.
+$$
+
+The two losses compete between $\mathbf u=[0;0]$ and $\mathbf u=[1;1]$. Along their Pareto front, both objectives range from 0 to 1. Increasing $q_n$ moves from the second loss's minimum toward the first loss's minimum. The axes below use equal units, so distances on the displayed curve retain their geometric meaning.
+
+[Open the preference-to-weight demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#preference-demo)
+
+![A desired front fraction is mapped through the inverse CDF to a scalarization weight and its objective-space trade-off.](../../dist/assets/surf/preference-preview.png)
+
+*At $q_n=0.25$, the inverse CDF selects $w_n\approx0.103$. The green arc covers one quarter of the total front length; both objective axes range from 0 to 1.*
+
+For example, requesting the first quarter of the front gives $w_n\approx0.103$, rather than $0.25$. Choosing $w=0.25$ directly would reach about 39.5% of this front. The inverse map adjusts the dial to deliver the requested position. Moving to $q_n=0.75$ favors a lower first loss and gives the symmetric weight $w_n\approx0.897$.
+
+<details>
+<summary>The symmetric quadratic's exact solution</summary>
+
+The scalarized optimum is
+
+$$
+\mathbf u_w^*=\left[\frac{4(1-w)}{4-3w};\frac{1-w}{1+3w}\right].
+$$
+
+Substituting it into $\mathbf h$ gives $\mathbf f_{\rm PF}(w)$; integrating the norm of its derivative gives the reference $\Phi$. This illustrative instance belongs to the quadratic family analyzed in [Appendix C.4](https://arxiv.org/html/2605.20619v2#A3.SS4). Both objectives are strongly convex in $\mathbf u$, so the hidden-coordinate map is the identity: $\mathbf x=g(\mathbf u)=\mathbf u$.
+
+</details>
+
 <details>
 <summary>Why the inverse exists, and which distances it equalizes</summary>
 
-Under hidden-space regularity and smoothness, regular active constraints, and a nonzero feasible trade-off (Assumptions 1–3), [Lemma 1](https://arxiv.org/html/2605.20619v2#S2.SS1) establishes positive finite speed bounds:
+Under [hidden-space regularity (Assumption 1)](https://arxiv.org/html/2605.20619v2#Thmassumption1), [constraint regularity (Assumption 2)](https://arxiv.org/html/2605.20619v2#Thmassumption2), and a [nonzero feasible trade-off (Assumption 3)](https://arxiv.org/html/2605.20619v2#Thmassumption3), [Lemma 1](https://arxiv.org/html/2605.20619v2#S2.SS1) establishes positive finite speed bounds:
 
 $$
 0<v_{\min}\leq v(w)\leq v_{\max}<\infty,\qquad w\in[0,1].
@@ -198,7 +221,7 @@ The inverse-CDF rule tells us which weights to choose once $\Phi$ is known. In t
 
 Maintain $N+1$ training slots, indexed by $n=0,\ldots,N$, and let $\Phi_t$ be the CDF estimate at outer round $t$. Initialize $\Phi_0(w)=w$. This gives uniform initial weights, since $\Phi_0^{-1}(n/N)=n/N$.
 
-The quadratic demonstration with $p=9$ and $N=12$ shows why refinement is needed. Its halfway target initially receives $w=0.5$, which reaches about 86% of the front. The current CDF therefore assigns that solution the wrong front fraction. SURF corrects the assignment through the following cycle.
+The symmetric quadratic above shows why refinement is needed. With $N=12$, the quarter-front target initially receives $w=0.25$, which reaches about 39.5% of the front. SURF uses the observed objective vectors to correct this assignment through the following cycle.
 
 ![The training cycle links scalarized solves, objective-space observations, CDF reconstruction, and refined weights.](../../dist/assets/surf/surf-refinement-cycle.png)
 
@@ -234,15 +257,17 @@ Here $\alpha\in(0,1]$ controls how much new geometry enters the map. Damping mod
 
 ### Follow refinement in the quadratic example
 
-The same quadratic problem lets us examine these updates against a reference CDF computed from the exact solution path.
+The same symmetric quadratic lets us examine these updates against a reference CDF computed from its exact solution path. Both objective axes span 0–1 and use equal physical units. The curve and axes stay fixed across rounds and solver settings.
 
 [Open the SURF refinement demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#refinement-demo)
 
-![The estimated CDF and its error across SURF refinement rounds, with controls for the number of segments and inner-solver budget.](../../dist/assets/surf/refinement-preview.png)
+![The symmetric objective-space front, estimated CDF, and CDF error across SURF refinement rounds, with controls for segments and inner-solver budget.](../../dist/assets/surf/refinement-preview.png)
 
-*Shown at round 16 with $p=9$, $N=12$, $K=8$, and $\alpha=0.3$. The estimated CDF is reconstructed from the current objective values. The exact quadratic solution supplies the reference used to evaluate its error.*
+*Shown at round 16 with $N=12$, $K=8$, and $\alpha=0.3$. The objective-space view shows the current solutions, the exact optima at their assigned weights, and the equal-arc targets. The CDF estimate and its error are reconstructed and evaluated from the same round.*
 
-With these settings, the weight assigned to the halfway target moves from $0.5$ initially to about $0.148$ at round 16, close to the reference value $0.147$. The map has learned to allocate that slot near the middle of the front.
+With these settings, the weight assigned to the quarter-front target moves from $0.25$ initially to about $0.103$ at round 16, close to the reference $\Phi^{-1}(0.25)\approx0.103$. The estimated CDF has corrected the initial allocation of that slot.
+
+In the objective-space plot, blue points show the current solutions, gold crosses show the exact optima for their current weights, and green rings show the equal-arc targets. Blue-to-gold differences reflect inner optimization error, while gold-to-green differences reflect the weight allocation. Inexact solutions may lie away from the front as well as away from the optimum for their assigned weight. Advancing the inner solver brings them toward the gold crosses; refining the CDF moves those crosses toward the green targets.
 
 The controls expose two sources of error. Selecting **Exact solution** removes inner optimization error and isolates reconstruction from a finite collection of points. Increasing $N$ improves the resolution of this reconstruction. Selecting **1 gradient step** or **8 gradient steps** shows how approximate solutions affect the observed distances, and how warm starts improve those solutions as refinement continues. The display reports CDF error and inner error separately.
 
@@ -258,7 +283,7 @@ $$
 
 The first term is the largest CDF discrepancy over all weights. The second is the largest inner-solution error, with $C(N)=\Theta(N)$ accounting for how point errors affect the accumulated chord lengths. An accurate map places the weights near their target front fractions, while accurate inner solutions place the returned models near the corresponding Pareto points.
 
-Under Assumptions 1–3, sufficiently many segments relative to the geometric constants, damping $0<\alpha\leq1/2$, and the inner-solver budget in Remark 1, [Theorem 1](https://arxiv.org/html/2605.20619v2#Thmtheorem1) gives
+The analysis assumes [hidden-space regularity (Assumption 1)](https://arxiv.org/html/2605.20619v2#Thmassumption1), [constraint regularity (Assumption 2)](https://arxiv.org/html/2605.20619v2#Thmassumption2), and a [nonzero feasible trade-off (Assumption 3)](https://arxiv.org/html/2605.20619v2#Thmassumption3). With sufficiently many segments relative to the geometric constants, damping $0<\alpha\leq1/2$, and the inner-solver budget in [Remark 1](https://arxiv.org/html/2605.20619v2#Thmremark1), [Theorem 1](https://arxiv.org/html/2605.20619v2#Thmtheorem1) gives
 
 $$
 \mathcal E_t\leq\left(1-\frac\alpha4\right)^t\mathcal E_0+\mathcal O(N^{-2}).
@@ -273,11 +298,11 @@ $$
 <details>
 <summary>Regularity, inner-solver budget, and numerical settings</summary>
 
-Assumption 1 supplies hidden strong convexity and smoothness. Assumption 2 requires fixed regular active constraints and Lagrangian-Hessian regularity. Assumption 3 prevents the feasible trade-off from vanishing. These conditions provide the smooth, invertible solution path used in the analysis.
+[Assumption 1](https://arxiv.org/html/2605.20619v2#Thmassumption1) supplies hidden strong convexity and smoothness. [Assumption 2](https://arxiv.org/html/2605.20619v2#Thmassumption2) requires fixed regular active constraints and Lagrangian-Hessian regularity. [Assumption 3](https://arxiv.org/html/2605.20619v2#Thmassumption3) prevents the feasible trade-off from vanishing. These conditions provide the smooth, invertible solution path used in the analysis.
 
 Remark 1 requires $K$ inner steps to reduce the distance to the scalarized optimum by a factor of $\mathcal O(s(1)/N)$. For a linearly convergent solver, this yields a logarithmic budget in $N$. Theorem 1 also requires sufficiently many segments relative to the path's speed variation and smoothness. Under the stated conditions, Equation 16 relates the CDF and solution accuracy to neighboring-gap CV, giving $\mathcal O(N^{-1})$ spacing CV after sufficient refinement.
 
-The demonstration fixes $p=9$ and evaluates the raw objectives $(h_1^9(x),h_2(x))$. It uses $\alpha=0.3$ and piecewise cubic Hermite interpolation (PCHIP) for cumulative chord lengths at the current weights. Finite inner solves use projected gradient descent with step size $1/3$, initialized at $x=0.5$ in each slot and continued from the preceding round. The exact-solve option uses $x_w^*$ directly. Dense numerical integration supplies the reference CDF. The late-round readout uses 120 outer updates with exact inner solves at the selected $N$.
+The refinement demonstration uses the symmetric quadratic from the preference example, with $\mathbf x=\mathbf u$. It fixes $\alpha=0.3$ and uses piecewise cubic Hermite interpolation (PCHIP) for cumulative chord lengths at the current weights. Finite inner solves use gradient descent with step size $5/8$, initialized at $\mathbf u=[0.5;0.5]$ in each slot and continued from the preceding round. The exact-solve option uses $\mathbf u_w^*$ directly. Dense numerical integration supplies the reference CDF. The late-round readout uses 120 outer updates with exact inner solves at the selected $N$.
 
 </details>
 
@@ -305,9 +330,9 @@ $$
 
 The vector $E^\top\mathbf x$ sums action occupancies within each state, and $P$ contains transition probabilities. The equality balances initial visitation and discounted incoming flow. This representation makes the conditions behind SURF's geometry concrete. [Section 2.1](https://arxiv.org/html/2605.20619v2#S2.SS1) establishes the following connections:
 
-- **A well-defined weighted optimum.** Sufficient exploration, $E^\top\mathbf x\geq d_{\min}>0$ in every state, makes the policy-to-occupancy map bijective. KL regularization supplies the strongly convex hidden objective on the stated feasible regime, giving the unique scalarized solutions used by SURF under Assumption 1.
-- **A regular response as the weight changes.** The regularized optimal occupancy is interior, so only the affine flow constraints remain active. Their Jacobian $J=(E-\gamma P)^\top$ has full row rank. Together with smoothness of the entropy objective along the interior path, this gives the regularity in Assumption 2.
-- **Movement along the front.** Write $R_m$ for the vector of rewards $r_m$. Assumption 3 requires $\|\operatorname{Proj}_{\ker J}(R_1-R_2)\|\geq c>0$: the reward difference must remain nonzero along directions that preserve the flow constraints. This ensures that changing the weight changes the trade-off.
+- **A well-defined weighted optimum.** Sufficient exploration, $E^\top\mathbf x\geq d_{\min}>0$ in every state, makes the policy-to-occupancy map bijective. KL regularization supplies the strongly convex hidden objective on the stated feasible regime, giving the unique scalarized solutions used by SURF under [Assumption 1](https://arxiv.org/html/2605.20619v2#Thmassumption1).
+- **A regular response as the weight changes.** The regularized optimal occupancy is interior, so only the affine flow constraints remain active. Their Jacobian $J=(E-\gamma P)^\top$ has full row rank. Together with smoothness of the entropy objective along the interior path, this gives the regularity in [Assumption 2](https://arxiv.org/html/2605.20619v2#Thmassumption2).
+- **Movement along the front.** Write $R_m$ for the vector of rewards $r_m$. [Assumption 3](https://arxiv.org/html/2605.20619v2#Thmassumption3) requires $\|\operatorname{Proj}_{\ker J}(R_1-R_2)\|\geq c>0$: the reward difference must remain nonzero along directions that preserve the flow constraints. This ensures that changing the weight changes the trade-off.
 
 Under these conditions, the occupancy formulation gives the regular Pareto-front path needed to define $v$, $s$, and $\Phi$. The inverse-CDF rule can therefore allocate policies by distance between their objective vectors.
 

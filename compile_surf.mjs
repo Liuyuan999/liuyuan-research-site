@@ -11,9 +11,10 @@ const ids=['tldr','interactive','motivation','weight-dial','algorithm','applicat
 const labels=['TL;DR','Coverage example','Motivation','Weight as a dial','Algorithm & theory','Reinforcement learning','Citation & following work'];
 const aliases={tldr:['takeaway'],interactive:['moo'],motivation:['idea'],algorithm:['technical'],applications:['evidence','results']};
 const illustrations=[
- {fragment:'interactive',snapshot:'interactive-illustration-preview.png',widget:fs.readFileSync(path.join(root,'content/surf/coverage.html'),'utf8')},
- {fragment:'weight-dial',snapshot:'weight-dial-preview.png',template:'dial-template'},
- {fragment:'refinement-demo',snapshot:'refinement-preview.png',template:'refinement-template'}
+ {fragment:'interactive',linkLabel:'the coverage demonstration',snapshot:'interactive-illustration-preview.png',widget:fs.readFileSync(path.join(root,'content/surf/coverage.html'),'utf8')},
+ {fragment:'weight-dial',linkLabel:'the linked weight, speed, and CDF demonstration',snapshot:'weight-dial-preview.png',template:'dial-template'},
+ {fragment:'preference-demo',linkLabel:'the preference-to-weight demonstration',snapshot:'preference-preview.png',template:'preference-template'},
+ {fragment:'refinement-demo',linkLabel:'the SURF refinement demonstration',snapshot:'refinement-preview.png',template:'refinement-template'}
 ];
 const templates=fs.readFileSync(path.join(root,'content/surf/widgets.html'),'utf8');
 for(const item of illustrations){
@@ -26,7 +27,7 @@ if(!text.startsWith('<a id="tldr"></a>'))throw new Error('Missing SURF entry anc
 text=text.replace(/<a id="[^"]+"><\/a>\s*/g,'');
 text=text.replace(/^\[Example\]\(#interactive\).*\n/m,'');
 for(const item of illustrations){
- const link=`[Open ${item.fragment==='interactive'?'the coverage demonstration':item.fragment==='weight-dial'?'the linked weight, speed, and CDF demonstration':'the SURF refinement demonstration'}](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#${item.fragment})`;
+ const link=`[Open ${item.linkLabel}](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#${item.fragment})`;
  if(!text.includes(link))throw new Error('Missing demonstration link: '+item.fragment);
  const fallback=`<noscript><style>.surf-live{display:none!important}</style><img src="../../assets/surf/${item.snapshot}" alt="Static illustration of the ${item.fragment} demonstration"></noscript>`;
  text=text.replace(link,`<div class="surf-live">${item.widget}</div>\n\n${fallback}`);
