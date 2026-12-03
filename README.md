@@ -10,13 +10,16 @@ Run `python3 -m http.server 8765 --bind 127.0.0.1 --directory dist` from this fo
 
 - `content/papers.json`: author order, titles, venues, links, and source records.
 - `content/profile.json`: researcher identity, portrait dimensions, and verified academic/profile/contact links.
-- `content/articles.json`: integrated project explanations, evidence, and narration scenes.
+- `content/surf/page.md`: the SURF project page, based on the refined HackMD draft. This is the canonical source for its narrative, equations, results, and following-work references.
+- `content/surf/coverage.html` and `content/surf/widgets.html`: the SURF demonstrations and their controls.
+- `content/articles.json`: the other integrated project explanations, evidence, and narration scenes.
 - `content/explanations/`: editable Markdown exports of the explanations.
 - Old `/blog/` URLs redirect to the matching project page and are excluded from the sitemap.
 - `content/site.json`: site origin and `publish_videos` (currently `false`). This flag controls video links, generated video pages, script downloads, and video sitemap entries.
 - `video-scripts/`: local narration and storyboard drafts, kept out of `dist/` while video publication is disabled.
 - `dist/assets/style.css`: responsive visual design.
-- `dist/assets/site.js`: interactive educational diagrams.
+- `dist/assets/site.js`: shared interactive educational diagrams.
+- `dist/assets/surf/`: SURF figures, the poster PDF, scoped styles, and the two linked demonstrations (`surf.js` with the numerical model in `surf-math.mjs`).
 - `build.py` and `render_articles.py`: generate static pages and editable Markdown exports.
 
 Run `python3 build.py` after editing content. No npm dependencies or build service are required.
@@ -71,7 +74,7 @@ The hub opens with an interactive direction explorer: Multi-objective Learning (
 
 SURF is pinned first at the author’s request. Remaining publications are sorted by publication year, newest first; first public release month breaks ties within a year. `content/hub-curation.json` records this ordering, descriptive paper-jump labels, and the paper-to-visual evidence notes. Direction links include the paper’s contribution and venue and jump to stable `#paper-<slug>` publication anchors.
 
-The opening headline is “The geometry of learning and decisions.” The direction tabs support clicks, arrow keys, Home/End, and direct direction fragments. The opening multi-objective example uses a gently bowed analytic toy front to contrast equal scalarization-weight steps with equal arc-length spacing. Its application view illustrates LLM summary quality versus factual faithfulness. Candidate points and a keyboard-accessible slider expose their illustrative normalized scores. The SURF project page retains its original quadratic/quartic toy. The bilevel example uses a bakery: the seller sets a price and a customer chooses how much bread to buy. Optional customer-budget and stock-limit buttons alter the response and profit. Applications switches between original BiRQ and RetailAgent architecture figures. With JavaScript disabled, all directions remain available.
+The opening headline is “The geometry of learning and decisions.” The direction tabs support clicks, arrow keys, Home/End, and direct direction fragments. The opening multi-objective example uses a gently bowed analytic toy front to contrast equal scalarization-weight steps with equal arc-length spacing. Its application view illustrates LLM summary quality versus factual faithfulness. Candidate points and a keyboard-accessible slider expose their illustrative normalized scores. The SURF project page uses the Appendix F.1 quadratic example: a fixed evaluation front for coverage, linked weight/speed/CDF plots in raw objective coordinates, and computed warm-started SURF refinement. The bilevel example uses a bakery: the seller sets a price and a customer chooses how much bread to buy. Optional customer-budget and stock-limit buttons alter the response and profit. Applications switches between original BiRQ and RetailAgent architecture figures. With JavaScript disabled, all directions remain available.
 
 `content/paper-figures.json` records each original figure or table, its source URL, local image dimensions, explanatory caption, and any PDF crop. Original artwork lives in `dist/assets/paper-figures/`. arXiv PNG/SVG assets are preserved; RetailAgent Figure 2 and EUSIPCO Table I are extracted from the original PDFs. The project page displays a source link and full-size image link for every figure. Preview charts for RetailAgent and smoothness are explicitly distinguished as reported results and an explanatory toy.
 
@@ -89,3 +92,19 @@ The opening front minimizes `f1(z)=z` and `f2(z)=0.5(1−z)+0.5(exp(−5z)−exp
 Project-page refinement (October 8, 2026): `content/project-guides.json` stores the paper-specific problem narrative, figure reading guide, reported comparisons, evaluation protocol, theorem pointers, and reader questions. `render_project_pages.py` renders this material alongside the existing demos and local KaTeX. Evidence tabs select actual comparisons transcribed from the cited papers; their panels remain readable with JavaScript disabled. Scripts and storyboards remain separate from project pages and are kept as local drafts until video publication is enabled.
 
 RetailAgent is listed as **NeurIPS 2026 · IAB Workshop**, following the author’s venue correction; its citation expands IAB to Interpreting Agent Behavior. The wider penalty preprint uses the current source’s theorem labels (3.1, 4.1, 5.1, and 5.2). SURF’s N denotes segments, with N + 1 solved points. Project pages preserve each source’s notation: SURF uses Φ and the vector f_PF, BLOCC uses g^c and μ_g^*, the wider preprint uses the joint objective F̃γ, and EUSIPCO uses Hγ. No shorthand aliases are introduced. The SURF and BLOCC interactives use the source papers’ own examples.
+
+## SURF page source and publication
+
+The SURF page is generated from `content/surf/page.md` by `compile_surf.mjs` and `render_surf.py`. The Markdown keeps the refined, unnumbered tutorial structure. Its images and poster link resolve when viewed on GitHub; the compiler rebases them for the published page and replaces the demonstration snapshots with live controls. The source uses the locally vendored Marked 17.0.5 parser and KaTeX. No package installation or browser-side math renderer is required. `content/explanations/surf.md` is a generated export of this same source.
+
+The numerical demonstrations evaluate the paper's exact quadratic solution. The refinement demonstration runs finite warm-started gradient steps, accumulates objective-space chords, interpolates cumulative lengths with PCHIP, damps the CDF, and reallocates weights through inverse quantiles. The reference CDF is used for reporting error. Plot ranges stay fixed as the controls change. Static snapshots remain available when JavaScript is disabled. The page includes the poster PDF and links to SURFACE and the speech-LLM following work. Video publication remains disabled.
+
+Build and check with:
+
+```sh
+python3 build.py
+node checks/surf.mjs
+node --check dist/assets/surf/surf.js
+```
+
+`checks/surf.mjs` verifies the speed against finite differences, inverse-CDF consistency, monotone interpolation, reference-integration accuracy, and finite-sample SURF refinement. The GitHub Pages workflow runs these checks before deployment.

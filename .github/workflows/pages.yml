@@ -35,7 +35,11 @@ jobs:
           SITE_ORIGIN: ${{ steps.pages.outputs.base_url }}
         run: python3 build.py
       - name: Check interactive JavaScript
-        run: node --check dist/assets/site.js
+        run: |
+          node --check dist/assets/site.js
+          node --check dist/assets/surf/surf.js
+          node --check dist/assets/surf/surf-math.mjs
+          node checks/surf.mjs
       - name: Upload website
         uses: actions/upload-pages-artifact@v5.0.0
         with:

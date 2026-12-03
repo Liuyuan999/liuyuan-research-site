@@ -19,7 +19,9 @@ def notation_symbol(slug,symbol):
  return MATH_HTML['inline:'+tex] if tex else e(symbol)
 def research_cards(g):
  return '<div class="research-statements">'+''.join('<div class="research-statement"><p class="statement-source">'+e(label)+'</p><h3>'+e(title)+'</h3><p>'+e(body)+'</p><a href="'+e(guide_source(g,source))+'">'+e(label)+' in the paper <span aria-hidden="true">↗</span></a></div>' for label,title,body,source in g['cards'])+'</div>'
+exec((ROOT/'render_surf.py').read_text())
 def project_page(p,a,t):
+ if p['slug']=='surf':return surf_project_page(p)
  s=p['slug'];g=G[s];seen_concepts=set();prose=lambda text:concept_prose(text,seen_concepts)
  labels=[('takeaway','Summary'),('idea','Method'),('technical','Analysis'),('interactive','Illustration'),('evidence','Results'),('citation','Citation')]
  toc='<aside class="toc" aria-label="Page contents"><div class="eyebrow">On this page</div>'+''.join(f'<a href="#{i}">{label}</a>' for i,label in labels)+'</aside>'

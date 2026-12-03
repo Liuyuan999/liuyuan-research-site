@@ -6,3 +6,6 @@ __pycache__/
 
 # Supplied original; the website copy lives in dist/assets/.
 /jiang.PNG
+
+# Local editorial drafts; the accepted SURF source is content/surf/page.md.
+drafts/
