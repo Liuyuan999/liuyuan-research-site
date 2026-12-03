@@ -1,6 +1,6 @@
 // An illustrative symmetric quadratic, using the paper's decision variable u.
 // Both losses range from 0 to 1 along the exact Pareto front.
-import {resolution, interpolateGrid, inverseGrid, pchip} from './surf-math.mjs';
+const {resolution, interpolateGrid, inverseGrid, pchip} = await import('./surf-math.mjs'+new URL(import.meta.url).search);
 export {resolution};
 export const optimum = w => [4*(1-w)/(4-3*w), (1-w)/(1+3*w)];
 export const objectives = ([u1,u2]) => [(u1*u1+4*u2*u2)/5, (4*(1-u1)**2+(1-u2)**2)/5];
@@ -21,9 +21,10 @@ const cv = values => {
   const mean = values.reduce((a,b)=>a+b,0)/values.length;
   return Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0)/values.length)/mean;
 };
-export function runSURF(N=12,K=8,rounds=60,alpha=.3) {
+export const initialDecision = Object.freeze([0,1]);
+export function runSURF(N=12,K=1,rounds=20,alpha=.5) {
   let cdf = Float64Array.from({length:resolution+1},(_,i)=>i/resolution);
-  let states = Array.from({length:N+1},()=>[.5,.5]);
+  let states = Array.from({length:N+1},()=>[...initialDecision]);
   const history = [];
   for(let t=0;t<=rounds;t++) {
     const weights = Array.from({length:N+1},(_,n)=>inverseGrid(cdf,n/N));

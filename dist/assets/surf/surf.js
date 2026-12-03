@@ -1,5 +1,9 @@
-import {optimum,objectives,speed,phi,inversePhi,totalLength,interpolateGrid} from './surf-math.mjs';
-import {optimum as refineOptimum,objectives as refineObjectives,phi as refinePhi,inversePhi as refineInversePhi,runSURF} from './surf-refinement-math.mjs';
+// Share the page revision with numerical modules so returning visitors get matching settings.
+const revision=new URL(import.meta.url).search;
+const [{optimum,objectives,speed,phi,inversePhi,totalLength,interpolateGrid},
+ {optimum:refineOptimum,objectives:refineObjectives,phi:refinePhi,inversePhi:refineInversePhi,initialDecision:refineInitialDecision,runSURF}]=await Promise.all([
+ import('./surf-math.mjs'+revision),import('./surf-refinement-math.mjs'+revision)
+]);
 // The scalar Appendix F.1 example and the symmetric vector example use separate models.
 const SVG_NS='http://www.w3.org/2000/svg';
 const blue='#2456b0',teal='#087e83',gold='#cf8524',ink='#183451',grid='#e3eaf1',muted='#607186';
@@ -89,13 +93,15 @@ const fmt=v=>v.toFixed(3),sci=v=>v<1e-12?'0':v.toExponential(2);
 }
 {
  const lab=document.querySelector('.refinement-lab'),segments=lab.querySelector('#refine-segments'),inner=lab.querySelector('#refine-inner'),round=lab.querySelector('#refine-round');
+ const maxRound=+round.max;
  const cached=new Map(),floors=new Map();let history,timer;
- const getHistory=()=>{const N=+segments.value,K=inner.value==='exact'?Infinity:+inner.value,key=`${N}/${K}`;if(!cached.has(key))cached.set(key,runSURF(N,K,60));if(!floors.has(N))floors.set(N,runSURF(N,Infinity,120).at(-1).cdfError);history=cached.get(key);};
+ const getHistory=()=>{const N=+segments.value,K=inner.value==='exact'?Infinity:+inner.value,key=`${N}/${K}`;if(!cached.has(key))cached.set(key,runSURF(N,K,maxRound));if(!floors.has(N))floors.set(N,runSURF(N,Infinity,120).at(-1).cdfError);history=cached.get(key);};
  const update=()=>{
   const t=+round.value,N=+segments.value,h=history[t],floor=floors.get(N),put=(selector,value)=>lab.querySelector(selector).textContent=value;
   put('[data-refine-round]',t);put('[data-refine-cdf-value]',sci(h.cdfError));put('[data-refine-inner-value]',sci(h.innerError));put('[data-refine-floor]',sci(floor));
   const front=lab.querySelector('[data-refine-front]'),fp=plot(front,{square:true,xticks:[0,.25,.5,.75,1],yticks:[0,.25,.5,.75,1],xlabel:'h₁(𝐮)',ylabel:'h₂(𝐮)'});
   path(front,Array.from({length:301},(_,i)=>refineObjectives(refineOptimum(i/300))),fp,'#b9c8d7',3);path(front,h.points,fp,'#9bb4da',1.5,'4 4');
+  const initial=refineObjectives(refineInitialDecision),start=add(front,'circle',{cx:fp.x(initial[0]),cy:fp.y(initial[1]),r:6,fill:'white',stroke:'#8a97a4','stroke-width':2,'data-initial-checkpoint':''});add(start,'title',{},'Initial checkpoint: u = (0, 1), objective values (0.8, 0.8)');
   for(let n=0;n<=N;n++){
    const target=refineObjectives(refineOptimum(refineInversePhi(n/N))),exact=refineObjectives(refineOptimum(h.weights[n])),current=h.points[n],r=N>24?3.5:5;
    const targetDot=add(front,'circle',{cx:fp.x(target[0]),cy:fp.y(target[1]),r:r+1.5,fill:'white',stroke:teal,'stroke-width':1.5,'data-reference-target':''});add(targetDot,'title',{},`Target front fraction ${(100*n/N).toFixed(1)}%`);
@@ -105,16 +111,16 @@ const fmt=v=>v.toFixed(3),sci=v=>v<1e-12?'0':v.toExponential(2);
   const root=lab.querySelector('[data-refine-cdf]'),p=plot(root,{H:280,ylabel:'Φₜ(w), Φ(w)'});
   path(root,Array.from({length:301},(_,i)=>[i/300,refinePhi(i/300)]),p,teal,3);path(root,Array.from({length:301},(_,i)=>[i/300,interpolateGrid(h.cdf,i/300)]),p,blue,2,'6 4');
   h.weights.forEach(w=>add(root,'circle',{cx:p.x(w),cy:p.y(interpolateGrid(h.cdf,w)),r:3.5,fill:blue,stroke:'white','stroke-width':1}));
-  const errorRoot=lab.querySelector('[data-refine-error]'),ep=plot(errorRoot,{H:280,xmax:60,ymax:.5,xticks:[0,20,40,60],yticks:[0,.1,.2,.3,.4,.5],xlabel:'Outer round t',ylabel:'CDF error'});
-  line(errorRoot,ep.x(0),ep.y(floor),ep.x(60),ep.y(floor),'#8a97a4','4 5');path(errorRoot,history.slice(0,t+1).map(z=>[z.t,z.cdfError]),ep,blue,3);add(errorRoot,'circle',{cx:ep.x(t),cy:ep.y(h.cdfError),r:5,fill:gold});
+  const errorRoot=lab.querySelector('[data-refine-error]'),ep=plot(errorRoot,{H:280,xmax:maxRound,ymax:.5,xticks:[0,5,10,15,20],yticks:[0,.1,.2,.3,.4,.5],xlabel:'Outer round t',ylabel:'CDF error'});
+  line(errorRoot,ep.x(0),ep.y(floor),ep.x(maxRound),ep.y(floor),'#8a97a4','4 5');path(errorRoot,history.slice(0,t+1).map(z=>[z.t,z.cdfError]),ep,blue,3);add(errorRoot,'circle',{cx:ep.x(t),cy:ep.y(h.cdfError),r:5,fill:gold});
   put('[data-refine-observation]',`Round ${t}: ${N+1} slots use ${inner.value==='exact'?'exact scalarized solutions':inner.value+' gradient '+(+inner.value===1?'step':'steps')+' per slot'}. Increase N to improve the geometric resolution; advance rounds to refine the current estimate.`);
   lab.dataset.round=t;lab.dataset.cdfError=h.cdfError;lab.dataset.innerError=h.innerError;lab.dataset.floor=floor;
  };
  const stop=()=>{if(timer)clearInterval(timer);timer=undefined;const b=lab.querySelector('[data-refine-play]');b.textContent='Play rounds';b.setAttribute('aria-pressed','false');};
- const next=()=>{if(+round.value>=60){stop();return;}round.value=+round.value+1;update();if(+round.value>=60)stop();};
+ const next=()=>{if(+round.value>=maxRound){stop();return;}round.value=+round.value+1;update();if(+round.value>=maxRound)stop();};
  window.addEventListener('resize',update); round.addEventListener('input',()=>{stop();update();});
  for(const e of [segments,inner])e.addEventListener('change',()=>{stop();round.value=0;getHistory();update();});
  lab.querySelector('[data-refine-next]').addEventListener('click',()=>{stop();next();});lab.querySelector('[data-refine-reset]').addEventListener('click',()=>{stop();round.value=0;update();});
- lab.querySelector('[data-refine-play]').addEventListener('click',()=>{if(timer)stop();else{if(+round.value===60)round.value=0;timer=setInterval(next,280);const b=lab.querySelector('[data-refine-play]');b.textContent='Pause';b.setAttribute('aria-pressed','true');}});
+ lab.querySelector('[data-refine-play]').addEventListener('click',()=>{if(timer)stop();else{if(+round.value===maxRound)round.value=0;timer=setInterval(next,280);const b=lab.querySelector('[data-refine-play]');b.textContent='Pause';b.setAttribute('aria-pressed','true');}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});getHistory();update();
 }

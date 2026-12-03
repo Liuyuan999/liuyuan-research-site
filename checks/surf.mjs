@@ -47,7 +47,15 @@ for(let i=1;i<floors.length;i++)assert.ok(floors[i].error<floors[i-1].error);
 const oneStep=refined.runSURF(12,1,16).at(-1),eightSteps=refined.runSURF(12,8,16).at(-1);
 assert.ok(eightSteps.innerError<oneStep.innerError);
 assert.ok(eightSteps.cdfError<oneStep.cdfError);
-assert.ok(Math.abs(eightSteps.weights[3]-refined.inversePhi(.25))<1e-4);
+const exactSixteen=refined.runSURF(12,Infinity,16).at(-1);
+assert.ok(Math.abs(eightSteps.weights[3]-exactSixteen.weights[3])<1e-5);
+// The published default exposes a poor first solve and improvement over 20 updates.
+const defaults=refined.runSURF(),first=defaults[0],lastDefault=defaults.at(-1);
+assert.equal(defaults.length,21);assert.equal(lastDefault.t,20);
+assert.deepEqual(refined.objectives(refined.initialDecision),[.8,.8]);
+assert.ok(first.innerError>.4);assert.ok(lastDefault.innerError<first.innerError/100);
+assert.ok(lastDefault.cdfError<first.cdfError/30);
+assert.ok(Math.abs(lastDefault.weights[3]-refined.inversePhi(.25))<.001);
 // Compare the demonstration's numerical reference against a much finer integration.
 const fineResolution=131072;let integral=0,referenceMaxDifference=0;const fine=[];
 for(let i=0;i<=fineResolution;i++){if(i)integral+=(speed((i-1)/fineResolution)+speed(i/fineResolution))/(2*fineResolution);if(i%(fineResolution/resolution)===0)fine.push(integral);}

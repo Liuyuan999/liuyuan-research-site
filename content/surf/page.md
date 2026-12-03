@@ -263,13 +263,13 @@ The same symmetric quadratic lets us examine these updates against a reference C
 
 ![The symmetric objective-space front, estimated CDF, and CDF error across SURF refinement rounds, with controls for segments and inner-solver budget.](../../dist/assets/surf/refinement-preview.png)
 
-*Shown at round 16 with $N=12$, $K=8$, and $\alpha=0.3$. The objective-space view shows the current solutions, the exact optima at their assigned weights, and the equal-arc targets. The CDF estimate and its error are reconstructed and evaluated from the same round.*
+*Shown at round 0 after one gradient step per slot, with $N=12$ and $\alpha=0.5$. The objective-space view shows the current solutions, the exact optima at their assigned weights, and the equal-arc targets. The CDF estimate and its error are reconstructed and evaluated from the same round.*
 
-With these settings, the weight assigned to the quarter-front target moves from $0.25$ initially to about $0.103$ at round 16, close to the reference $\Phi^{-1}(0.25)\approx0.103$. The estimated CDF has corrected the initial allocation of that slot.
+The default uses **one gradient step per slot**, **20 refinement rounds**, and $\alpha=0.5$. Every slot starts from $\mathbf u_n^{(-1)}=[0;1]$, whose objective vector is $(0.8,0.8)$. The gray marker shows this initial checkpoint. At round 0, the solutions have received their first gradient step and still lie visibly away from the front. By round 20, the weight assigned to the quarter-front target moves from $0.25$ to about $0.1034$, close to the reference $\Phi^{-1}(0.25)\approx0.1029$.
 
 In the objective-space plot, blue points show the current solutions, gold crosses show the exact optima for their current weights, and green rings show the equal-arc targets. Blue-to-gold differences reflect inner optimization error, while gold-to-green differences reflect the weight allocation. Inexact solutions may lie away from the front as well as away from the optimum for their assigned weight. Advancing the inner solver brings them toward the gold crosses; refining the CDF moves those crosses toward the green targets.
 
-The controls expose two sources of error. Selecting **Exact solution** removes inner optimization error and isolates reconstruction from a finite collection of points. Increasing $N$ improves the resolution of this reconstruction. Selecting **1 gradient step** or **8 gradient steps** shows how approximate solutions affect the observed distances, and how warm starts improve those solutions as refinement continues. The display reports CDF error and inner error separately.
+The controls expose two sources of error. The default **1 gradient step** shows how warm starts bring the solutions toward their changing weighted optima. Selecting **8 gradient steps** or **Exact solution** makes the comparison across segment counts focus more closely on reconstruction accuracy. Increasing $N$ improves geometric resolution once the solutions track their weights accurately. The display reports CDF error and inner error separately.
 
 ### What the convergence bound tells us
 
@@ -302,7 +302,7 @@ $$
 
 Remark 1 requires $K$ inner steps to reduce the distance to the scalarized optimum by a factor of $\mathcal O(s(1)/N)$. For a linearly convergent solver, this yields a logarithmic budget in $N$. Theorem 1 also requires sufficiently many segments relative to the path's speed variation and smoothness. Under the stated conditions, Equation 16 relates the CDF and solution accuracy to neighboring-gap CV, giving $\mathcal O(N^{-1})$ spacing CV after sufficient refinement.
 
-The refinement demonstration uses the symmetric quadratic from the preference example, with $\mathbf x=\mathbf u$. It fixes $\alpha=0.3$ and uses piecewise cubic Hermite interpolation (PCHIP) for cumulative chord lengths at the current weights. Finite inner solves use gradient descent with step size $5/8$, initialized at $\mathbf u=[0.5;0.5]$ in each slot and continued from the preceding round. The exact-solve option uses $\mathbf u_w^*$ directly. Dense numerical integration supplies the reference CDF. The late-round readout uses 120 outer updates with exact inner solves at the selected $N$.
+The refinement demonstration uses the symmetric quadratic from the preference example, with $\mathbf x=\mathbf u$. It fixes $\alpha=0.5$ and uses piecewise cubic Hermite interpolation (PCHIP) for cumulative chord lengths at the current weights. Finite inner solves use gradient descent with step size $5/8$, initialized at $\mathbf u_n^{(-1)}=[0;1]$ in each slot and continued from the preceding round. The exact-solve option uses $\mathbf u_w^*$ directly. Dense numerical integration supplies the reference CDF. The late-round readout uses 120 outer updates with exact inner solves at the selected $N$.
 
 </details>
 
