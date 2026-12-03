@@ -261,15 +261,17 @@ The same symmetric quadratic lets us examine these updates against a reference C
 
 [Open the SURF refinement demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#refinement-demo)
 
-![The symmetric objective-space front, estimated CDF, and CDF error across SURF refinement rounds, with controls for segments and inner-solver budget.](../../dist/assets/surf/refinement-preview.png)
+![The symmetric objective-space front and estimated CDF, with CDF and inner optimization errors plotted side by side across SURF refinement rounds.](../../dist/assets/surf/refinement-preview.png)
 
-*Shown at round 0 after one gradient step per slot, with $N=12$ and $\alpha=0.5$. The objective-space view shows the current solutions, the exact optima at their assigned weights, and the equal-arc targets. The CDF estimate and its error are reconstructed and evaluated from the same round.*
+*Shown at round 20 with $N=12$, one gradient step per slot in each round, and $\alpha=0.5$. The objective-space view shows the current solutions, the exact optima at their assigned weights, and the equal-arc targets. The CDF and inner optimization error plots follow the same round control, with fixed linear axes.*
 
 The default uses **one gradient step per slot**, **20 refinement rounds**, and $\alpha=0.5$. Every slot starts from $\mathbf u_n^{(-1)}=[0;1]$, whose objective vector is $(0.8,0.8)$. The gray marker shows this initial checkpoint. At round 0, the solutions have received their first gradient step and still lie visibly away from the front. By round 20, the weight assigned to the quarter-front target moves from $0.25$ to about $0.1034$, close to the reference $\Phi^{-1}(0.25)\approx0.1029$.
 
 In the objective-space plot, blue points show the current solutions, gold crosses show the exact optima for their current weights, and green rings show the equal-arc targets. Blue-to-gold differences reflect inner optimization error, while gold-to-green differences reflect the weight allocation. Inexact solutions may lie away from the front as well as away from the optimum for their assigned weight. Advancing the inner solver brings them toward the gold crosses; refining the CDF moves those crosses toward the green targets.
 
-The controls expose two sources of error. The default **1 gradient step** shows how warm starts bring the solutions toward their changing weighted optima. Selecting **8 gradient steps** or **Exact solution** makes the comparison across segment counts focus more closely on reconstruction accuracy. Increasing $N$ improves geometric resolution once the solutions track their weights accurately. The display reports CDF error and inner error separately.
+The controls expose two sources of error. The default **1 gradient step** shows how warm starts bring the solutions toward their changing weighted optima. Selecting **8 gradient steps** or **Exact solution** makes the comparison across segment counts focus more closely on reconstruction accuracy. Increasing $N$ improves geometric resolution once the solutions track their weights accurately.
+
+The two error plots show these effects side by side over rounds 0–20. CDF error is $\|\Phi_t-\Phi\|_\infty$; inner optimization error is $\max_n\|\mathbf x_n^{(t)}-\mathbf x_{w_n^{(t)}}^*\|$, with $\mathbf x=\mathbf u$ in this example. Both plots use fixed linear axes. Under the default settings, inner error falls from about $0.424$ at round 0 to $0.00211$ at round 20, while CDF error falls from about $0.163$ to $0.00395$. Selecting **Exact solution** makes the inner-error trace zero throughout.
 
 ### What the convergence bound tells us
 

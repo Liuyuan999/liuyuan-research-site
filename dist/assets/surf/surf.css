@@ -14,3 +14,5 @@
 .surf-copy .preference-control{margin:24px 0}.surf-copy .preference-control label{display:flex;align-items:baseline;justify-content:space-between;font-size:.95rem;font-weight:600;gap:12px}.surf-copy .preference-control input{display:block;width:100%;margin:12px 0 2px}.surf-copy .preference-endpoints{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin:0 0 16px}.surf-copy .preference-lab .linked-plots{align-items:start}.surf-copy .preference-lab .map-chain{margin-bottom:0}.surf-copy .preference-lab .map-chain strong{font-size:1.2rem}
 
 .surf-copy .lab p.refinement-start{font-size:.9rem;line-height:1.7;margin:-6px 0 20px;color:#35516d}
+
+.surf-copy .refinement-cdf-map svg{max-width:480px;margin:0 auto}.surf-copy .refinement-cdf-map .plot-legend{justify-content:center;margin-bottom:14px}.surf-copy .refinement-errors .plot-reading{margin-top:14px}
