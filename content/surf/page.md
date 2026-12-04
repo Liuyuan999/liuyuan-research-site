@@ -39,36 +39,20 @@ $$
 \min_{\mathbf u\in\mathcal U}\mathbf h(\mathbf u)=[h_1(\mathbf u);\ldots;h_M(\mathbf u)].
 $$
 
-**Linear scalarization** combines the losses into one objective:
-
-$$
-\operatorname{LS}_{\mathbf h}(\mathbf u;\mathbf w)=\sum_{m=1}^{M}w_mh_m(\mathbf u),\qquad w_m\geq0,\quad\sum_{m=1}^{M}w_m=1.
-$$
-
 Different users may favor different trade-offs on the **Pareto front (PF)**, where improving one loss requires worsening another. Providing a collection of models lets users choose among these compromises. A **preference distribution** describes how densely the collection should represent different regions of the front.
 
 ![A scalarization-weight dial selects a point on the Pareto front; a user's preference distribution describes the desired allocation of solutions.](../../dist/assets/surf/preferences-weight-front.png)
 
 Before a particular region is prioritized, we can offer a collection that represents the full range of trade-offs evenly. For a two-objective front, this means placing solutions at equal arc-length intervals along the curve. This is the uniform-coverage target studied by SURF.
 
-Varying scalarization weights generates a collection of solutions, but equal weight increments can produce very different movements along the front. The example compares **Uniform Weight**, **SURF's uniform arc-length targets**, **NSGA-III**, **UMOD**, and **OLS** on the same quadratic problem. Each selected method has its own marker shape and color.
+**Linear scalarization** combines the losses into one objective:
 
-The **parameter $p$ controls distortion in the weight-to-front map**. Increasing it from 1 to 9 strengthens the clustering induced by uniform weights while the displayed curve stays fixed. The **segment count $N$** sets the collection size to $N+1$ solutions. The recorded comparison includes $p\in\{1,4,9\}$ and $N\in\{9,15,31\}$.
-
-[Open the coverage demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#interactive)
-
-![Selectable Uniform Weight, SURF, NSGA-III, UMOD, and OLS solutions on the same fixed quadratic evaluation front.](../../dist/assets/surf/interactive-illustration-preview.png)
-
-*Shown at $p=9$ with $N=9$, giving 10 solutions per method. All methods are visible in this snapshot and can be selected individually in the demonstration. Both objective axes have the same unit scale.*
-
-<aside class="surf-takeaway takeaway-coverage">
-
-**Takeaways.** The allocation rule determines which compromises a collection represents. Arc-gap CV measures the relative variation in neighboring traveled distances, so zero means equal arc-length gaps. Front span measures how much of the curve lies between the collection's outermost solutions; reading both values shows spacing and extent together.
-
-</aside>
+$$
+\operatorname{LS}_{\mathbf h}(\mathbf u;\mathbf w)=\sum_{m=1}^{M}w_mh_m(\mathbf u),\qquad w_m\geq0,\quad\sum_{m=1}^{M}w_m=1.
+$$
 
 <details>
-<summary>Comparison settings and point sets</summary>
+<summary>How the baseline solutions are computed</summary>
 
 The NSGA-III, UMOD, and OLS point sets were computed for this illustration. NSGA-III and UMOD use seed 7, $N+1$ population members, and $481(N+1)$ objective-vector evaluations each. UMOD runs 240 generations and makes four learned-front/preference updates. OLS uses $N+1$ exact scalarized solves, selecting weights through optimistic support priorities. Uniform Weight and SURF use the exact quadratic solution path, with SURF selecting equal-arc targets in the fixed evaluation coordinates.
 
@@ -90,6 +74,22 @@ $$
 Here $w\in[0,1]$ weights the first objective and $1-w$ weights the second. The illustration reports both objectives in the fixed evaluation coordinates $\bar{\mathbf h}(x)=((1-x)^2,x^2)$. The raw objectives determine $x_w^*$, while $\bar{\mathbf h}$ determines the displayed front and its arc length. This is why changing $p$ changes traversal while keeping the curve fixed. [Appendix F.1](https://arxiv.org/html/2605.20619v2#A6.SS1).
 
 </details>
+
+Varying scalarization weights generates a collection of solutions, but equal weight increments can produce very different movements along the front. The example compares **Uniform Weight**, **SURF's uniform arc-length targets**, **NSGA-III**, **UMOD**, and **OLS** on the same quadratic problem. Each selected method has its own marker shape and color.
+
+The **parameter $p$ controls distortion in the weight-to-front map**. Increasing it from 1 to 9 strengthens the clustering induced by uniform weights while the displayed curve stays fixed. The **segment count $N$** sets the collection size to $N+1$ solutions. The recorded comparison includes $p\in\{1,4,9\}$ and $N\in\{9,15,31\}$.
+
+[Open the coverage demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#interactive)
+
+![Selectable Uniform Weight, SURF, NSGA-III, UMOD, and OLS solutions on the same fixed quadratic evaluation front.](../../dist/assets/surf/interactive-illustration-preview.png)
+
+*Shown at $p=9$ with $N=9$, giving 10 solutions per method. All methods are visible in this snapshot and can be selected individually in the demonstration. Both objective axes have the same unit scale.*
+
+<aside class="surf-takeaway takeaway-coverage">
+
+**Takeaways.** The allocation rule determines which compromises a collection represents. Arc-gap CV measures the relative variation in neighboring traveled distances, so zero means equal arc-length gaps. Front span measures how much of the curve lies between the collection's outermost solutions; reading both values shows spacing and extent together.
+
+</aside>
 
 <a id="motivation"></a>
 
@@ -387,9 +387,91 @@ The refinement demonstration uses the symmetric quadratic from the preference ex
 
 ## Application: Reinforcement Learning and LLM Finetuning
 
-In reinforcement learning, each scalarized solve trains a policy for one balance of rewards. A collection of policies lets a user choose among those balances. KL-regularized tabular RL provides a setting where the geometry behind this collection can be analyzed explicitly.
+Each scalarized RL problem trains a policy for one balance of rewards. SURF changes those balances during training to spread a collection of policies across the front. The experiments test this allocation on control tasks and on LLM finetuning with competing response rewards.
 
-### Occupancy measures reveal the hidden convexity
+<div class="application-highlights" aria-label="Application result highlights">
+<article class="application-result result-rl">
+<p class="result-domain">Reinforcement learning · Deep Sea Treasure</p>
+<p class="result-measure">Spacing CV ↓</p>
+<p class="result-values"><span>1.091</span><span class="result-arrow" aria-label="to">→</span><strong>0.081</strong></p>
+<p class="result-comparison">Uniform weights → SURF</p>
+<p class="result-context">16 policies per method; matched total inner iterations. <a href="https://arxiv.org/html/2605.20619v2#S4.T1">Table 1</a></p>
+</article>
+<article class="application-result result-llm">
+<p class="result-domain">LLM finetuning · Reddit summarization</p>
+<p class="result-measure">Mean spacing CV ↓</p>
+<p class="result-values"><span>0.65</span><span class="result-arrow" aria-label="to">→</span><strong>0.30</strong></p>
+<p class="result-comparison">Uniform weights → SURF</p>
+<p class="result-context">Six adapters per method; matched per-slot PPO budget. <a href="https://arxiv.org/html/2605.20619v2#S4.T2">Table 2</a></p>
+</article>
+</div>
+
+Lower spacing CV means that neighboring solutions are more evenly separated in objective space. The experiments also measure front approximation, since even spacing is useful when the collection represents good trade-offs.
+
+### Deep Sea Treasure: more distinct treasure–time choices
+
+An agent navigates an underwater grid and stops at a treasure. Higher-value treasures generally require longer journeys. A collection that covers the front offers policies for different treasure–time compromises.
+
+**Uniform weights**
+
+![Several policies trained at uniform weights concentrate on similar treasure–time compromises.](https://arxiv.org/html/2605.20619v2/Uniform_Weighting.svg)
+
+**SURF**
+
+![Six SURF policies offer different treasure–time compromises after the weights are refined.](https://arxiv.org/html/2605.20619v2/SURF.svg)
+
+*Each panel represents one policy, with visitation patterns and average outcomes over 50 rollouts. Uniform weights produce several similar policies, while SURF offers a progression of treasure–time compromises. These visualizations use six policies per method. [Figure 9](https://arxiv.org/html/2605.20619v2#A6.F9).*
+
+The quantitative benchmark uses $N=15$, giving **16 policies per method**, with matched total inner iterations for optimization-based methods. SURF improves both the distribution of policies and their approximation of the front:
+
+| Metric | Uniform weights | SURF |
+| :-- | --: | --: |
+| Spacing CV ↓ | 1.091 ± 0 | **0.081 ± 0** |
+| Gap ratio ↓ | 17.16 ± 0 | **1.45 ± 0** |
+| IGD $(\times10^{-2})$ ↓ | 4.51 ± 0 | **0.21 ± 0** |
+| Hypervolume $(\times10^{-3})$ ↑ | 1.83 ± 0 | **3.87 ± 0** |
+
+*Mean ± standard deviation over eight realizations, at the precision reported in [Table 1](https://arxiv.org/html/2605.20619v2#S4.T1). The full table includes Reward Soup, UMOD, and OLS.*
+
+![Deep Sea Treasure front approximations from SURF and the paper's baselines.](https://arxiv.org/html/2605.20619v2/DST_PF.svg)
+
+*SURF follows the reference front with more even spacing. Reward Soup produces evenly spaced interpolated policies away from that front, illustrating why spacing and approximation quality are evaluated together. The plotted coordinates include the experiment's regularization. [Figure 6](https://arxiv.org/html/2605.20619v2#S4.F6).*
+
+Fishwood separates these two effects further. Its policies trade fishing rewards against wood-collection rewards. Front-approximation quality is similar across methods, while SURF reduces spacing CV from **0.194 to 0.026** relative to uniform weighting. The improvement is primarily in how the policy choices are distributed. Table 1 also reports the travel-time/action-efficiency trade-off in MO-Mountaincar, and a separate [DST timing comparison](https://arxiv.org/html/2605.20619v2#A6.F12.fig1) measures the cost of refinement.
+
+### LLM finetuning: summary quality and faithfulness
+
+A language model is also a policy, with rewards assigned to its generated responses. The Reddit summarization experiment uses two rewards: **summary quality and factual faithfulness**. PPO updates LoRA adapters of **Qwen2.5-0.5B-Instruct** while the backbone stays frozen. A fixed KL penalty regularizes each policy toward the reference.
+
+SURF and uniform weighting each maintain six adapters and receive **12 PPO epochs per slot after a shared 10-epoch warm start**. SURF uses five initial epochs, then seven one-epoch refinement rounds. Under this matched per-slot budget, the KL-regularized results are:
+
+| Method | Hypervolume ↑ | Spacing CV ↓ | Gap ratio ↓ |
+| :-- | --: | --: | --: |
+| Reward Soup | 0.75 ± 0.30 | 1.69 ± 0.26 | 161.20 ± 15.27 |
+| Uniform weights | 3.76 ± 0.31 | 0.65 ± 0.12 | 5.89 ± 1.15 |
+| SURF | **4.03 ± 0.35** | **0.30 ± 0.17** | **2.93 ± 5.35** |
+
+*Mean ± standard deviation over 10 evaluation batches of 64 prompts. Reward Soup merges endpoint adapters. The matched PPO training-budget comparison is SURF against uniform weighting. [Table 2](https://arxiv.org/html/2605.20619v2#S4.T2).*
+
+<aside class="surf-takeaway takeaway-application">
+
+**Application takeaway.** With the same per-slot PPO budget, SURF's six adapters give more evenly distributed quality–faithfulness trade-offs and higher mean hypervolume. In Deep Sea Treasure, the same allocation idea produces distinct policy choices while improving front approximation.
+
+</aside>
+
+<details class="application-detail">
+<summary>How to read spacing and front-approximation metrics</summary>
+
+**Spacing CV** is the standard deviation of neighboring objective-space distances divided by their mean; zero means equal distances. **Gap ratio** divides the longest neighboring distance by the shortest, so it is sensitive to very short segments in its denominator. Smaller values indicate more even spacing.
+
+**Inverted generational distance (IGD)** measures how far reference-front points lie from their nearest obtained solutions; lower is better. **Hypervolume (HV)** measures the dominated region relative to the experiment's reference point; higher is better. Reading spacing and approximation metrics together distinguishes an evenly distributed collection from one that also reaches the desired front.
+
+</details>
+
+The tabular RL analysis explains the geometry through occupancy measures. A one-state bandit then makes the weighted optimum and CDF explicit. The LLM experiment above tests the allocation empirically with PPO-trained adapters.
+
+<details class="application-detail">
+<summary>Why KL-regularized RL has a hidden convex representation</summary>
 
 Consider a finite discounted Markov decision process. At state $s$, the policy $\pi(a\mid s)$ assigns probabilities to actions $a$. The discount is $\gamma\in(0,1)$, the initial-state distribution is $\rho$, and the two rewards are $r_1,r_2$. Here the decision variable is $\mathbf u=\pi$. Each loss $h_m$ is the negative expected discounted return for reward $r_m$, with a Kullback–Leibler (KL) penalty of strength $\beta>0$ toward a positive reference policy $\pi_{\rm ref}$.
 
@@ -413,8 +495,7 @@ The vector $E^\top\mathbf x$ sums action occupancies within each state, and $P$ 
 
 Under these conditions, the occupancy formulation gives the regular Pareto-front path needed to define $v$, $s$, and $\Phi$. The inverse-CDF rule can therefore allocate policies by distance between their objective vectors.
 
-<details>
-<summary>The hidden objective and the numerical condition check</summary>
+#### The hidden objective and its numerical check
 
 With $R_0=\operatorname{vec}(\log\pi_{\rm ref})$, the hidden objective from Equation 8 is
 
@@ -426,11 +507,12 @@ The brackets denote inner products, and logarithms act componentwise. The entrop
 
 </details>
 
-### A multi-armed bandit makes the weight-to-policy map explicit
+<details class="application-detail">
+<summary>Bandit example: from weighted rewards to the CDF</summary>
 
-The occupancy formulation identifies the geometry, but computing its CDF still requires the optimal policy response as the weight varies. A multi-armed bandit makes this response explicit.
+A multi-armed bandit gives an explicit example of the weight-to-policy map and shows how reward observations determine CDF accuracy.
 
-With one state, a policy is a probability distribution over arms, and its normalized occupancy vector is the same distribution. The vectors $R_1,R_2$ now contain the mean rewards of each arm, and $R_0$ contains the log reference arm probabilities. The scalarized optimum has the closed form
+With one state, a policy is a probability distribution over arms, and its normalized occupancy vector is the same distribution. The vectors $R_1,R_2$ now contain the mean rewards of each arm, and $R_0$ contains the log reference arm probabilities. With a KL penalty of strength $\beta>0$ toward that reference distribution, the scalarized optimum has the closed form
 
 $$
 \mathbf u_w^*=\operatorname{SoftMax}\!\left(R_0+\beta^{-1}(wR_1+(1-w)R_2)\right).
@@ -444,8 +526,7 @@ When the mean rewards are unknown, arm pulls give estimates $\hat R_1,\hat R_2$.
 
 *Mean error with standard-deviation bars over 100 trials. More reward observations improve the plug-in front-fraction estimate. [Figure 5](https://arxiv.org/html/2605.20619v2#S2.F5).*
 
-<details>
-<summary>The bandit's closed-form traversal speed</summary>
+#### The closed-form traversal speed
 
 Equation 9 gives
 
@@ -456,48 +537,6 @@ $$
 Here $\operatorname{Diag}(\mathbf u_w^*)$ is the diagonal matrix of arm probabilities. The matrix in parentheses is the covariance of the one-hot arm indicator under that distribution. The expression quantifies how the arm probabilities and reward differences move the regularized objective vector as $w$ changes.
 
 </details>
-
-### Deep Sea Treasure: front coverage becomes a choice of policies
-
-The bandit gives the weighted policy explicitly once its reward means are known. On stateful tasks, SURF trains a finite collection of policies and reconstructs the CDF from their current objective values. Deep Sea Treasure makes the resulting allocation visible through the policies' behavior.
-
-An agent navigates an underwater grid and stops at a treasure. Higher-value treasures generally require longer journeys. Covering the front means offering policies with different treasure–time compromises, so a user can choose the balance they want.
-
-**Uniform weights**
-
-![Several policies trained at uniform weights concentrate on similar treasure–time compromises.](https://arxiv.org/html/2605.20619v2/Uniform_Weighting.svg)
-
-**SURF**
-
-![Six SURF policies offer different treasure–time compromises after the weights are refined.](https://arxiv.org/html/2605.20619v2/SURF.svg)
-
-*Each panel represents one policy, with visitation patterns and average outcomes over 50 rollouts. Uniform weights produce several similar policies, while SURF offers a progression of treasure–time compromises. These visualizations use six policies per method. [Figure 9](https://arxiv.org/html/2605.20619v2#A6.F9).*
-
-The quantitative benchmark in Table 1 uses $N=15$, giving 16 solutions per method, with matched total inner iterations for optimization-based methods. Compared with uniform weighting, SURF reduces the **spacing CV from 1.091 to 0.081** and the **longest-to-shortest gap ratio from 17.16 to 1.45**. CV is the standard deviation of neighboring objective-space distances divided by their mean. These reductions quantify the more even allocation of policies across the trade-off.
-
-The collection also needs to approximate the Pareto front. In the same comparison, **inverted generational distance (IGD)** falls from $4.51\times10^{-2}$ to $0.21\times10^{-2}$. IGD measures how far reference-front points lie from their nearest obtained solutions, so lower is better. **Hypervolume (HV)** rises from $1.83\times10^{-3}$ to $3.87\times10^{-3}$, indicating a larger dominated region relative to the chosen reference point. [Table 1](https://arxiv.org/html/2605.20619v2#S4.T1).
-
-![Deep Sea Treasure front approximations from SURF and the paper's baselines.](https://arxiv.org/html/2605.20619v2/DST_PF.svg)
-
-*SURF follows the reference front with more even spacing. Reward Soup produces evenly spaced interpolated policies away from that front, illustrating why spacing and approximation quality are evaluated together. The plotted coordinates include the experiment's regularization. [Figure 6](https://arxiv.org/html/2605.20619v2#S4.F6).*
-
-Fishwood separates these two effects further. Its policies trade fishing rewards against wood-collection rewards. Front-approximation quality is similar across methods, while SURF reduces spacing CV from **0.194 to 0.026** relative to uniform weighting. The improvement is primarily in how the policy choices are distributed. Table 1 also reports the travel-time/action-efficiency trade-off in MO-Mountaincar, and a separate [DST timing comparison](https://arxiv.org/html/2605.20619v2#A6.F12.fig1) measures the cost of refinement.
-
-### LLM alignment: a choice of summary quality and faithfulness
-
-A language model is also a policy, with rewards assigned to its generated responses. The Reddit summarization experiment tests SURF empirically with two rewards: summary quality and factual faithfulness. PPO updates LoRA adapters of **Qwen2.5-0.5B-Instruct** while the backbone stays frozen. A fixed KL penalty regularizes each policy toward the reference.
-
-SURF and uniform weighting each maintain six adapters and receive **12 PPO epochs per slot after a shared 10-epoch warm start**. SURF uses five initial epochs, then seven one-epoch refinement rounds. Under this matched per-slot budget, the KL-regularized results are:
-
-| Method | Hypervolume ↑ | Spacing CV ↓ | Gap ratio ↓ |
-| :-- | --: | --: | --: |
-| Reward Soup | 0.75 ± 0.30 | 1.69 ± 0.26 | 161.20 ± 15.27 |
-| Uniform weights | 3.76 ± 0.31 | 0.65 ± 0.12 | 5.89 ± 1.15 |
-| SURF | **4.03 ± 0.35** | **0.30 ± 0.17** | **2.93 ± 5.35** |
-
-*Mean ± standard deviation over 10 evaluation batches of 64 prompts. Reward Soup merges endpoint adapters. The matched PPO training-budget comparison is SURF against uniform weighting. [Table 2](https://arxiv.org/html/2605.20619v2#S4.T2).*
-
-Under the same per-slot PPO budget, the six SURF adapters provide more evenly distributed quality–faithfulness compromises and higher mean hypervolume. The gap ratio is sensitive to very short neighboring segments, which enter its denominator.
 
 <a id="citation"></a>
 
