@@ -443,6 +443,10 @@ Fishwood separates these two effects further. Its policies trade fishing rewards
 
 A language model is also a policy, with rewards assigned to its generated responses. The Reddit summarization experiment uses two rewards: **summary quality and factual faithfulness**. PPO updates LoRA adapters of **Qwen2.5-0.5B-Instruct** while the backbone stays frozen. A fixed KL penalty regularizes each policy toward the reference.
 
+![Reward-only quality–faithfulness trade-offs for six adapters per method: Reward Soup in orange, uniform weights in blue, and SURF in green. Both axes show negative expected rewards, so left and down indicate better outcomes.](../../dist/assets/surf/llm-quality-faithfulness-front.png)
+
+*Each marker represents an adapter. Moving **left** improves summary quality; moving **down** improves factual faithfulness. SURF (green) spreads its adapters across the trade-off, while uniform weights (blue) leave larger gaps. Lines connect the sampled solutions. This plot shows reward-only coordinates; the table below evaluates KL-regularized objectives.*
+
 SURF and uniform weighting each maintain six adapters and receive **12 PPO epochs per slot after a shared 10-epoch warm start**. SURF uses five initial epochs, then seven one-epoch refinement rounds. Under this matched per-slot budget, the KL-regularized results are:
 
 | Method | Hypervolume ↑ | Spacing CV ↓ | Gap ratio ↓ |
