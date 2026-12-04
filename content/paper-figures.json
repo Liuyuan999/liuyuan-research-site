@@ -100,5 +100,18 @@
       "height": 474,
       "extraction": "Table I cropped from the original proceedings PDF page 2."
     }
+  ],
+  "surface": [
+    {
+      "file": "surface-preferences.png",
+      "label": "Figure 4 · Uniform and focused preferences",
+      "caption": "The original three-objective experiment compares uniform weights with SURFACE targeting either uniform front area or a focused preference.",
+      "alt": "Original SURFACE Figure 4: uniform weights, SURFACE with uniform front coverage, and SURFACE focused on a preferred region.",
+      "source": "https://arxiv.org/html/2611.17484v1#S5.F5",
+      "asset_source": "https://arxiv.org/html/2611.17484v1/figures/preference_front.png",
+      "width": 1320,
+      "height": 1152,
+      "preview": true
+    }
   ]
 }

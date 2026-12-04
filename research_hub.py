@@ -1,7 +1,8 @@
+from datetime import date
 CURATION=json.loads((ROOT/'content/hub-curation.json').read_text())
 FIGURES=json.loads((ROOT/'content/paper-figures.json').read_text())
 AREAS=[
- {'id':'moo','title':'Multi-objective Learning','type':'Competing objectives','question':'Cover the range of useful trade-offs.','description':'Equal steps in a preference weight can leave gaps on the Pareto front. I study how the front’s geometry can guide the choice of weights.','papers':['surf']},
+ {'id':'moo','title':'Multi-objective Learning','type':'Competing objectives','question':'Cover the range of useful trade-offs.','description':'I study how the geometry of the Pareto front guides the choice of weights, from even coverage to a desired distribution of trade-offs.','papers':['surface','surf']},
  {'id':'bilevel','title':'Bilevel Optimization','type':'Nested decisions','question':'Optimize a decision through another problem.','description':'In bilevel optimization, an outer decision changes an optimized inner response. I study how curvature, update rules, and moving constraints affect the cost of learning.','papers':['efficient-penalty','pbgd-free','smoothness','blocc']},
  {'id':'applications','title':'Applications','type':'Learning & behavior','question':'Speech models and LLM agents.','description':'My application work develops training targets for speech models and studies the timing and memory of LLM agents’ decisions.','papers':['retailagent','birq']}
 ]
@@ -39,9 +40,11 @@ def original_paper_figure(p,index=0):
  return '<figure class="paper-figure'+portrait+'"><div class="figure-heading"><span>From the paper</span><a href="'+e(src)+'" target="_blank" rel="noopener">View full size</a></div><a class="figure-image" href="'+e(src)+'" target="_blank" rel="noopener" aria-label="View full-size '+e(f['label'])+'"><img src="'+e(src)+'" width="'+str(f['width'])+'" height="'+str(f['height'])+'" loading="lazy" decoding="async" alt="'+e(f['alt'])+'"></a><figcaption><strong>'+e(f['label'])+'</strong><p>'+e(f['caption'])+'</p><a href="'+e(f['source'])+'">Original paper source</a></figcaption></figure>'
 def publication_preview(p):
  s=p['slug'];original=next((f for f in FIGURES.get(s,[]) if f.get('preview')),None)
+ target='papers/'+s+'/#idea' if p.get('project_page',True) else p['paper']
+ destination='project page' if p.get('project_page',True) else 'paper'
  if original:
   portrait=' portrait' if original.get('portrait') else ''
-  return '<a class="pub-preview original-preview'+portrait+'" href="papers/'+s+'/#idea" aria-label="'+e(p['short'])+' project page"><div class="preview-image"><img src="assets/paper-figures/'+original['file']+'" width="'+str(original['width'])+'" height="'+str(original['height'])+'" alt="'+e(original['alt'])+'" loading="lazy" decoding="async"></div><span>Original paper · '+e(original['label'].split(' · ')[0])+'</span></a>'
+  return '<a class="pub-preview original-preview'+portrait+'" href="'+e(target)+'" aria-label="'+e(p['short'])+' '+destination+'"><div class="preview-image"><img src="assets/paper-figures/'+original['file']+'" width="'+str(original['width'])+'" height="'+str(original['height'])+'" alt="'+e(original['alt'])+'" loading="lazy" decoding="async"></div><span>Original paper · '+e(original['label'].split(' · ')[0])+'</span></a>'
  blue='#354ac6';green='#007c70';gray='#9aa7bd'
  if s=='retailagent':
   # Reported signed estimates and date-bootstrap 95% intervals, Table 1.
@@ -63,17 +66,19 @@ def publication_preview(p):
   inside+='<circle cx="45" cy="203" r="4" fill="'+blue+'"/><text x="56" y="208">Fixed y = 0</text><circle cx="232" cy="203" r="4" fill="'+green+'"/><text x="243" y="208">Minimize over y</text>'
   caption='Quadratic example · joint and reduced';label='Exact quadratic toy: fixing y creates penalty-dependent curvature, while minimizing over y leaves x squared over two. This analytical example compares the two objectives.'
  svg='<svg viewBox="0 0 420 230" role="img" aria-label="'+e(label)+'">'+inside+'</svg>'
- return '<a class="pub-preview" href="papers/'+s+'/" aria-label="'+e(p['short'])+' project page">'+svg+'<span>'+e(caption)+'</span></a>'
+ return '<a class="pub-preview" href="'+e('papers/'+s+'/' if p.get('project_page',True) else p['paper'])+'" aria-label="'+e(p['short'])+' '+destination+'">'+svg+'<span>'+e(caption)+'</span></a>'
 def publication_row(p):
  slug=p['slug'];area=AREA_BY_SLUG[slug]
+ target='papers/'+slug+'/' if p.get('project_page',True) else p['paper']
  authors=', '.join('<strong>'+e(n)+'</strong>' if n=='Liuyuan Jiang' else e(n) for n in p['authors'])
  links=f'<a href="{p["paper"]}">Paper</a>'
  if p.get('code'):links+=f'<a href="{p["code"]}">Code</a>'
- links+=f'<a href="papers/{slug}/">Project page</a>'
- if PUBLISH_VIDEOS:links+=f'<a href="videos/{slug}/">Video storyboard</a>'
+ if p.get('citation_file'):links+=f'<a href="{e(p["citation_file"])}" download>BibTeX</a>'
+ if p.get('project_page',True):links+=f'<a href="papers/{slug}/">Project page</a>'
+ if PUBLISH_VIDEOS and p.get('project_page',True):links+=f'<a href="videos/{slug}/">Video storyboard</a>'
  venue=e(p['venue']) if p['venue']!='Preprint' else 'arXiv preprint'
  note='<p class="pub-note">'+e(p['venue_note'])+'</p>' if p.get('venue_note') else ''
- return f'<article id="paper-{slug}" class="publication-row {area["id"]}" aria-labelledby="title-{slug}">{publication_preview(p)}<div class="pub-record"><div class="pub-overline"><span>{p["year"]}</span><span class="topic-label">{e(area["title"])}</span></div><h3 id="title-{slug}"><a href="papers/{slug}/">{e(p["title"])}</a></h3><p class="pub-authors">{authors}</p><p class="pub-venue">{venue}{" · "+str(p["year"]) if str(p["year"]) not in p["venue"] else ""}</p>{note}<p class="pub-summary">{e(p["description"])}</p><div class="pub-links">{links}</div></div></article>'
+ return f'<article id="paper-{slug}" class="publication-row {area["id"]}" aria-labelledby="title-{slug}">{publication_preview(p)}<div class="pub-record"><div class="pub-overline"><span>{p["year"]}</span><span class="topic-label">{e(area["title"])}</span></div><h3 id="title-{slug}"><a href="{e(target)}">{e(p["title"])}</a></h3><p class="pub-authors">{authors}</p><p class="pub-venue">{venue}{" · "+str(p["year"]) if str(p["year"]) not in p["venue"] else ""}</p>{note}<p class="pub-summary">{e(p["description"])}</p><div class="pub-links">{links}</div></div></article>'
 def direction_paper(p):
  c=CURATION['direction_papers'][p['slug']]
  venue=p['venue'] if p['venue']!='Preprint' else 'Preprint · '+str(p['year'])
@@ -88,4 +93,4 @@ def home():
   paper_links=''.join(direction_paper(by[slug]) for slug in sorted(area['papers'],key=lambda s:rank[s]))
   panels+=f'<section id="{area["id"]}" class="direction-panel {area["id"]}" role="tabpanel" aria-labelledby="direction-tab-{area["id"]}" tabindex="0" {"" if active else "hidden"}><div class="direction-story"><div class="eyebrow">{e(area["type"])}</div><h2>{e(area["question"])}</h2><p class="direction-intro">{concept_prose(area["description"])}</p></div>{opening_visual(area["id"])}<div class="direction-papers">{paper_links}</div></section>'
  rows=''.join(publication_row(p) for p in ordered)
- return head('Liuyuan Jiang | Learning and Decisions','Optimization for multi-objective learning, nested decisions, speech representations, and LLM agents.')+f'<main id="main" class="wrap"><header class="research-intro"><div><div class="eyebrow">Liuyuan Jiang · University of Rochester</div><h1>The geometry of<br><em>learning and decisions.</em></h1></div></header><section class="research-overview" aria-label="Research directions" data-direction-explorer><div class="atlas-intro"><h2>Research directions</h2></div><div class="direction-tabs" role="tablist" aria-label="Research directions">{tabs}</div>{panels}<noscript><style>.direction-panel[hidden]{{display:grid!important}}.direction-tabs{{display:none}}</style></noscript></section><section id="papers" class="publication-collection"><div class="section-top"><h2>Publications &amp; projects</h2></div><div class="publication-list">{rows}</div></section><section id="about" class="about"><div><div class="eyebrow">About</div><h2>Liuyuan Jiang</h2></div><div><p>I am a PhD student in Electrical and Computer Engineering at the University of Rochester, advised by Prof. Lisha Chen. Previously, I was a PhD student at Rensselaer Polytechnic Institute, advised by Prof. Tianyi Chen.</p><p>I study how optimization shapes learning: navigating competing objectives, solving nested problems, and understanding model behavior.</p>{profile_links()}</div></section></main>'+footer()
+ return head('Liuyuan Jiang | Learning and Decisions','Optimization for multi-objective learning, nested decisions, speech representations, and LLM agents.')+f'<main id="main" class="wrap"><header class="research-intro"><div><div class="eyebrow">Liuyuan Jiang · University of Rochester</div><h1>The geometry of<br><em>learning and decisions.</em></h1></div></header><section class="research-overview" aria-label="Research directions" data-direction-explorer><div class="atlas-intro"><h2>Research directions</h2></div><div class="direction-tabs" role="tablist" aria-label="Research directions">{tabs}</div>{panels}<noscript><style>.direction-panel[hidden]{{display:grid!important}}.direction-tabs{{display:none}}</style></noscript></section><section id="papers" class="publication-collection"><div class="section-top"><h2>Publications &amp; projects</h2></div><div class="publication-list">{rows}</div></section><section id="about" class="about"><div><div class="eyebrow">About</div><h2>Liuyuan Jiang</h2></div><div><p>I am a PhD student in Electrical and Computer Engineering at the University of Rochester, advised by Prof. Lisha Chen. Previously, I was a PhD student at Rensselaer Polytechnic Institute, advised by Prof. Tianyi Chen.</p><p>I study how optimization shapes learning: navigating competing objectives, solving nested problems, and understanding model behavior.</p>{profile_links()}</div></section></main>'+footer(updated=date.fromisoformat(SITE.get('page_updated',{}).get('','2026-10-08')).strftime('%B %-d, %Y'))

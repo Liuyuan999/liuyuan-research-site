@@ -1,5 +1,5 @@
 {
-  "ordering": "SURF first at the author’s request; remaining papers by publication year descending, then public release month.",
+  "ordering": "SURFACE first as the newest paper; SURF retains its author-requested featured position. Remaining papers are ordered by publication year and public release month.",
   "release_months": {
     "retailagent": "2026-08",
     "surf": "2026-05",
@@ -7,7 +7,8 @@
     "efficient-penalty": "2025-11",
     "smoothness": "2025-09",
     "pbgd-free": "2025-07",
-    "blocc": "2024-06"
+    "blocc": "2024-06",
+    "surface": "2026-11"
   },
   "date_sources": {
     "arxiv": "The YYMM prefix of the primary arXiv identifier records the submission month.",
@@ -20,7 +21,8 @@
     "blocc": "BLOCC",
     "surf": "SURF",
     "retailagent": "RetailAgent",
-    "birq": "BiRQ"
+    "birq": "BiRQ",
+    "surface": "SURFACE"
   },
   "visual_evidence": {
     "surf": "Section 2 and Figures 1–2: nonuniform traversal speed and inverse arc-length CDF; Theorem 1 requires regularity and has a finite-sampling floor.",
@@ -29,9 +31,11 @@
     "efficient-penalty": "Theorems 1 and 4, Figure 3: reduced O(1) smoothness with regime-specific assumptions; fully single-loop PBGD-Free is restricted to uncoupled constraints.",
     "pbgd-free": "Definition 1, Algorithm 1, Theorem 3, Figure 1: single-step lower update, no value-function loop; flatness controls omitted-gradient bias.",
     "smoothness": "Section III and IV, Table I: directional-derivative cancellation. Home preview is the exact toy H=x²/2+γ(y−x)² at γ=5 and F=min_y H=x²/2, not experimental data.",
-    "blocc": "Section 2.1, Equation 8, Figure 1: the value-function gradient includes the multiplier contribution from moving constraints."
+    "blocc": "Section 2.1, Equation 8, Figure 1: the value-function gradient includes the multiplier contribution from moving constraints.",
+    "surface": "Figure 4 and Section 5.1: the three-objective controlled example compares uniform weights with SURFACE under uniform and focused PF preferences. The homepage uses the original figure."
   },
   "display_priority": [
+    "surface",
     "surf"
   ],
   "direction_papers": {
@@ -62,6 +66,10 @@
     "retailagent": {
       "headline": "RetailAgent · Audit the timing of LLM decisions",
       "idea": "Separate market exposure from entry and exit timing, then test self-conditioning."
+    },
+    "surface": {
+      "headline": "SURFACE · Match a desired preference distribution",
+      "idea": "Estimate how weight regions map to front area, then redistribute a finite collection of solutions."
     }
   }
 }

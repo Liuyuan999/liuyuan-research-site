@@ -27,7 +27,7 @@ def demo(p):
 def bib(p):
  authors=' and '.join(p['authors']);key='jiang'+str(p['year'])+p['slug'].replace('-','')
  if p['slug']=='retailagent':key='zhang2026retailagent'
- fields=[('title',p['title']),('author',authors)]
+ fields=[('title',p.get('bib_title',p['title'])),('author',authors)]
  if p['venue']=='Preprint':
   kind='misc';fields.extend([('year',str(p['year'])),('eprint',p['arxiv']),('archivePrefix','arXiv')])
  else:
@@ -48,7 +48,10 @@ def authorshtml(p):
 def kicker(n,label):return f'<div class="section-kicker"><span>{n:02}</span><span>{e(label)}</span></div>'
 exec((ROOT/'render_project_pages.py').read_text())
 for p in PAPERS:
- s=p['slug'];a=A[s];t=S[s]
+ s=p['slug']
+ if p.get('citation_file'):save(p['citation_file'],bib(p),typeset=False)
+ if not p.get('project_page',True):continue
+ a=A[s];t=S[s]
  body=project_page(p,a,t)
  save('papers/'+s+'/index.html',body,typeset=s!='surf')
  if PUBLISH_VIDEOS:
@@ -74,8 +77,8 @@ for p in PAPERS:
  # Structured metadata contains only publicly sourced bibliographic facts.
  schema={'@context':'https://schema.org','@type':'ScholarlyArticle','name':p['title'],'author':[{'@type':'Person','name':n} for n in p['authors']],'url':p['paper'],'datePublished':str(p['year'])}
  f=D/'papers'/s/'index.html';v=f.read_text();f.write_text(v.replace('</head>','<script type="application/ld+json">'+json.dumps(schema).replace('<','\\u003c')+'</script></head>'))
-paths=['']+['papers/'+p['slug']+'/' for p in PAPERS]
-if PUBLISH_VIDEOS:paths+=['videos/'+p['slug']+'/' for p in PAPERS]
+paths=['']+['papers/'+p['slug']+'/' for p in PAPERS if p.get('project_page',True)]
+if PUBLISH_VIDEOS:paths+=['videos/'+p['slug']+'/' for p in PAPERS if p.get('project_page',True)]
 if ORIGIN:
  save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+e(ORIGIN+'/'+path)+'</loc><lastmod>'+SITE.get('page_updated',{}).get(path,'2026-10-08')+'</lastmod></url>' for path in paths)+'</urlset>')
  save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+ORIGIN+'/sitemap.xml\n')

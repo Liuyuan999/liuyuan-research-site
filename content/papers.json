@@ -1,5 +1,31 @@
 [
   {
+    "slug": "surface",
+    "short": "SURFACE",
+    "title": "SURFACE: Preference Distribution Matching on Pareto Fronts via Scalarization Steering",
+    "authors": [
+      "Liuyuan Jiang",
+      "Prasanna Sattigeri",
+      "Lisha Chen"
+    ],
+    "year": 2026,
+    "venue": "Preprint",
+    "topic": "Multi-objective learning",
+    "arxiv": "2611.17484",
+    "paper": "https://arxiv.org/abs/2611.17484",
+    "description": "Allocate a finite collection of Pareto solutions to a desired preference distribution by estimating front geometry and steering scalarization weights.",
+    "question": "How should a finite collection of solutions represent preferences across the Pareto front?",
+    "project_page": false,
+    "citation_file": "resources/surface.bib",
+    "sources": [
+      {
+        "label": "Primary paper",
+        "url": "https://arxiv.org/abs/2611.17484"
+      }
+    ],
+    "bib_title": "{SURFACE}: Preference Distribution Matching on Pareto Fronts via Scalarization Steering"
+  },
+  {
     "slug": "surf",
     "short": "SURF",
     "title": "SURF: Steering the Scalarization Weight to Uniformly Traverse the Pareto Front",
