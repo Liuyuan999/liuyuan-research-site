@@ -14,17 +14,22 @@ University of Rochester · NeurIPS 2026
 
 ## TL;DR
 
+<aside class="surf-takeaway takeaway-main" aria-label="Key takeaway">
+<p class="takeaway-label">Key takeaway</p>
+
 **Uniform weights do not generally produce uniformly spaced trade-offs.** A small change in a scalarization weight can sweep a long stretch of the Pareto front or barely move the solution.
+
+</aside>
 
 - **SURF learns how weights traverse the front.** It estimates cumulative distance from the current solutions and places the next weights at equal distance targets.
 - **Training continues as weights change.** Each scalarized problem receives finite inner updates, warm-started from its preceding checkpoint. Under the paper's regularity and inner-solver conditions, the joint estimation and optimization error contracts geometrically to an $\mathcal O(N^{-2})$ reconstruction floor, where $N$ is the number of front segments.
 - **The allocation matters in applications.** In Deep Sea Treasure, SURF reduces spacing CV from **1.091 to 0.081** relative to uniform weights under a matched total inner-iteration budget, while also improving front approximation. [Table 1](https://arxiv.org/html/2605.20619v2#S4.T1).
 
-[Example](#interactive) · [Motivation](#motivation) · [Weight as a dial](#weight-dial) · [Algorithm and theory](#algorithm) · [Applications](#applications) · [Citation](#citation)
+[Example](#interactive) · [The weight dial](#weight-dial) · [SURF Algorithm](#algorithm) · [Applications](#applications) · [Citation](#citation)
 
 <a id="interactive"></a>
 
-## Same front, different coverage
+## Why uniform weights give uneven Pareto-front coverage
 
 <a id="moo"></a>
 
@@ -56,7 +61,11 @@ The **parameter $p$ controls distortion in the weight-to-front map**. Increasing
 
 *Shown at $p=9$ with $N=9$, giving 10 solutions per method. All methods are visible in this snapshot and can be selected individually in the demonstration. Both objective axes have the same unit scale.*
 
+<aside class="surf-takeaway takeaway-coverage">
+
 **Takeaways.** The allocation rule determines which compromises a collection represents. Arc-gap CV measures the relative variation in neighboring traveled distances, so zero means equal arc-length gaps. Front span measures how much of the curve lies between the collection's outermost solutions; reading both values shows spacing and extent together.
+
+</aside>
 
 <details>
 <summary>Comparison settings and point sets</summary>
@@ -83,8 +92,6 @@ Here $w\in[0,1]$ weights the first objective and $1-w$ weights the second. The i
 </details>
 
 <a id="motivation"></a>
-
-## Why steer scalarization weights?
 
 ### Reaching the front and distributing solutions
 
@@ -122,7 +129,7 @@ For reinforcement learning, weighted rewards feed the policy optimizer. SURF use
 
 <a id="weight-dial"></a>
 
-## The scalarization weight as a dial
+## The weight dial: speed, distance, and coverage
 
 For two objectives, write $\mathbf w=[w;1-w]$, with $w\in[0,1]$. Increasing $w$ gives the first loss more weight. The scalarized optimum changes, moving its objective vector along the front:
 
@@ -180,9 +187,16 @@ $$
 s(w_{n+1})-s(w_n)=\frac{s(1)}N,\qquad n=0,\ldots,N-1.
 $$
 
+<aside class="surf-takeaway takeaway-rule">
+
 This is the **inverse-CDF rule** for equal arc-length coverage. It selects smaller weight increments where traversal is fast and larger increments where traversal is slow. Advancing by equal front fractions in the demonstration shows the result: each step covers the same front distance, while the weight increments adjust to the local traversal speed.
 
+</aside>
+
 ### From a preferred trade-off to its weight
+
+<details class="model-note" id="preference-example">
+<summary>The symmetric quadratic example</summary>
 
 Uniform coverage chooses $q_n=n/N$. A user can instead request a particular front position $q_n\in[0,1]$ and set $w_n=\Phi^{-1}(q_n)$, as in the paper's [preference-aware sampling rule](https://arxiv.org/html/2605.20619v2#S1). Here $q_n$ expresses the preference as a fraction of front length, while $\Phi$ describes the geometry needed to translate that request into a weight.
 
@@ -194,19 +208,6 @@ $$
 
 The two losses compete between $\mathbf u=[0;0]$ and $\mathbf u=[1;1]$. Along their Pareto front, both objectives range from 0 to 1. Increasing $q_n$ moves from the second loss's minimum toward the first loss's minimum. The axes below use equal units, so distances on the displayed curve retain their geometric meaning.
 
-[Open the preference-to-weight demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#preference-demo)
-
-![A desired front fraction is mapped through the inverse CDF to a scalarization weight and its objective-space trade-off.](../../dist/assets/surf/preference-preview.png)
-
-*With $N=12$ segments, selecting $n=3$ gives $q_n=3/12=0.25$ and $w_n\approx0.103$. Every marked position is selectable; both objective axes range from 0 to 1.*
-
-Choose the segment count $N$, then select any index $n=0,\ldots,N$ through the controls or the marked points. The selected preference is $q_n=n/N$; increasing $N$ gives a finer set of front positions.
-
-For example, requesting the first quarter of the front gives $w_n\approx0.103$, rather than $0.25$. Choosing $w=0.25$ directly would reach about 39.5% of this front. The inverse map adjusts the dial to deliver the requested position. Moving to $q_n=0.75$ favors a lower first loss and gives the symmetric weight $w_n\approx0.897$.
-
-<details>
-<summary>The symmetric quadratic's exact solution</summary>
-
 The scalarized optimum is
 
 $$
@@ -216,6 +217,16 @@ $$
 Substituting it into $\mathbf h$ gives $\mathbf f_{\rm PF}(w)$; integrating the norm of its derivative gives the reference $\Phi$. This illustrative instance belongs to the quadratic family analyzed in [Appendix C.4](https://arxiv.org/html/2605.20619v2#A3.SS4). Both objectives are strongly convex in $\mathbf u$, so the hidden-coordinate map is the identity: $\mathbf x=g(\mathbf u)=\mathbf u$.
 
 </details>
+
+[Open the preference-to-weight demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#preference-demo)
+
+![A desired front fraction is mapped through the inverse CDF to a scalarization weight and its objective-space trade-off.](../../dist/assets/surf/preference-preview.png)
+
+*With $N=12$ segments, selecting $n=3$ gives $q_n=3/12=0.25$ and $w_n\approx0.103$. Every marked position is selectable; both objective axes range from 0 to 1.*
+
+Choose the segment count $N$, then select any index $n=0,\ldots,N$ through the controls or the marked points. The selected preference is $q_n=n/N$; increasing $N$ gives a finer set of front positions.
+
+For example, requesting the first quarter of the front gives $w_n\approx0.103$, rather than $0.25$. Choosing $w=0.25$ directly would reach about 39.5% of this front. The inverse map adjusts the dial to deliver the requested position. Moving to $q_n=0.75$ favors a lower first loss and gives the symmetric weight $w_n\approx0.897$.
 
 <details>
 <summary>Why the inverse exists, and which distances it equalizes</summary>
@@ -236,51 +247,88 @@ Equal positions on the vertical CDF axis map to generally unequal weights on the
 
 <a id="algorithm"></a>
 
-## SURF: learn the CDF while training the solutions
+## SURF Algorithm
 
-The inverse-CDF rule tells us which weights to choose once $\Phi$ is known. In the quadratic example, the exact solution path makes that map available. In a training problem, we observe objective values at the models we have trained. SURF uses those observations to reconstruct the CDF, then applies the same inverse rule to refine the weights.
+The inverse-CDF rule gives the weights once $\Phi$ is known. SURF estimates this map from the current objective vectors while continuing to train their scalarized models.
 
-### Estimate the CDF from the current solutions
+![A known CDF selects weights directly; SURF learns the CDF through warm-started scalarized solves, objective-space distances, and damped map updates.](../../dist/assets/surf/surf-algorithm-overview.png)
 
-Maintain $N+1$ training slots, indexed by $n=0,\ldots,N$, and let $\Phi_t$ be the CDF estimate at outer round $t$. Initialize $\Phi_0(w)=w$. This gives uniform initial weights, since $\Phi_0^{-1}(n/N)=n/N$.
+*With a known $\Phi$, weights are selected directly. SURF reconstructs $\Phi_t$ from the current front samples and continues training from the existing checkpoints.*
 
-The symmetric quadratic above shows why refinement is needed. With $N=12$, the quarter-front target initially receives $w=0.25$, which reaches about 39.5% of the front. SURF uses the observed objective vectors to correct this assignment through the following cycle.
+<div class="surf-algorithm-card" id="surf-algorithm-steps">
+<div class="algorithm-card-head">
+<p class="algorithm-label"><a href="https://arxiv.org/html/2605.20619v2#alg1">Algorithm 1</a> · $N+1$ training slots</p>
 
-![The training cycle links scalarized solves, objective-space observations, CDF reconstruction, and refined weights.](../../dist/assets/surf/surf-refinement-cycle.png)
+**Initialize.** Set $\Phi_0(w)=w$, $w_n^{(0)}=n/N$, and checkpoints $\mathbf u_n^{(-1)}$, for $n=0,\ldots,N$.
 
-**Sample weights and continue training.** At round $t$, use the current inverse CDF:
+### For $t=0,1,\ldots$
+
+</div>
+<div class="algorithm-step step-train">
+
+#### Parallel finite inner steps
+
+Run $K$ steps in each slot, warm-started from its preceding checkpoint. Adam is one possible $\operatorname{InnerSolver}$; the slots can run in parallel.
 
 $$
-w_n^{(t)}=\Phi_t^{-1}\!\left(\frac nN\right),\qquad n=0,\ldots,N.
+\mathbf u_n^{(t)}=\operatorname{InnerSolver}\!\left(w_n^{(t)};\mathbf u_{\mathrm{init}}=\mathbf u_n^{(t-1)}\right).
 $$
 
-At each weight, run $K$ inner-solver steps starting from that slot's preceding checkpoint $\mathbf u_n^{(t-1)}$. The initial checkpoints are $\mathbf u_n^{(-1)}$. These finite, warm-started updates produce $\mathbf u_n^{(t)}$ and its observed objective vector $\mathbf h(\mathbf u_n^{(t)})$.
+</div>
+<div class="algorithm-step step-geometry">
 
-**Reconstruct traveled distance.** Neighboring objective vectors provide straight-line distances, or chords. Starting from $\tilde s^{(t)}(w_0^{(t)})=0$, accumulate them for $n=0,\ldots,N-1$:
+#### Objective-space chord lengths
+
+Set $\tilde s^{(t)}(w_0^{(t)})=0$ and accumulate neighboring objective-space distances for $n=0,\ldots,N-1$:
 
 $$
 \tilde s^{(t)}(w_{n+1}^{(t)})=\tilde s^{(t)}(w_n^{(t)})+\left\|\mathbf h(\mathbf u_{n+1}^{(t)})-\mathbf h(\mathbf u_n^{(t)})\right\|.
 $$
 
-Monotone interpolation extends these cumulative lengths between the sampled weights. Normalizing by the estimated total length gives a newly reconstructed CDF:
+</div>
+<div class="algorithm-step step-geometry">
+
+#### Smooth interpolation and normalization
+
+Interpolate $\tilde s^{(t)}(w)$ smoothly and monotonically for all $w\in[0,1]$. Normalize the cumulative length to obtain the reconstructed CDF:
 
 $$
 \tilde\Phi_t(w)=\frac{\tilde s^{(t)}(w)}{\tilde s^{(t)}(1)}.
 $$
 
-This is the sample-based counterpart of $\Phi(w)=s(w)/s(1)$. It uses the distances between the current objective vectors to estimate how far each weight has traversed the front.
+</div>
+<div class="algorithm-step step-map">
 
-**Update the map and repeat.** Blend the new reconstruction with the maintained estimate:
+#### Damped CDF update
+
+Blend the reconstruction with the current estimate, using $\alpha\in(0,1]$:
 
 $$
 \Phi_{t+1}(w)=\alpha\tilde\Phi_t(w)+(1-\alpha)\Phi_t(w).
 $$
 
-Here $\alpha\in(0,1]$ controls how much new geometry enters the map. Damping moderates its changes while the inner solutions are still improving. The next weights are $w_n^{(t+1)}=\Phi_{t+1}^{-1}(n/N)$, and each slot continues training from its current checkpoint. These operations form [Algorithm 1](https://arxiv.org/html/2605.20619v2#alg1).
+</div>
+<div class="algorithm-step step-map">
+
+#### Weight update
+
+Invert the updated map at the uniform front positions:
+
+$$
+w_n^{(t+1)}=\Phi_{t+1}^{-1}\!\left(\frac nN\right),\qquad n=0,\ldots,N.
+$$
+
+</div>
+<div class="algorithm-card-foot">
+
+The next round uses the new weights and continues each slot from its updated checkpoint $\mathbf u_n^{(t)}$.
+
+</div>
+</div>
 
 ### Follow refinement in the quadratic example
 
-The same symmetric quadratic lets us examine these updates against a reference CDF computed from its exact solution path. Both objective axes span 0–1 and use equal physical units. The curve and axes stay fixed across rounds and solver settings.
+The [symmetric quadratic example](#preference-example) lets us examine these updates against a reference CDF computed from its exact solution path. Both objective axes span 0–1 and use equal physical units. The curve and axes stay fixed across rounds and solver settings.
 
 [Open the SURF refinement demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#refinement-demo)
 
@@ -314,7 +362,11 @@ $$
 \mathcal E_t\leq\left(1-\frac\alpha4\right)^t\mathcal E_0+\mathcal O(N^{-2}).
 $$
 
+<aside class="surf-takeaway takeaway-theory">
+
 **Theory takeaway.** Outer refinement reduces the contribution of the initial error geometrically. The remaining $\mathcal O(N^{-2})$ term describes the resolution of reconstructing the front from finitely many solutions. The example's controls correspond to distinct parts of this result:
+
+</aside>
 
 - **Outer rounds $t$ refine the allocation.** The estimated map improves as warm-started solutions track their changing weights.
 - **Segments $N$ set geometric resolution.** Even exact scalarized solutions describe the curve through finitely many points. Once segments have length of order $N^{-1}$, each chord–arc discrepancy is of order $N^{-3}$. Accumulating $N$ such discrepancies gives the $N^{-2}$ scale in the reconstruction bound.
@@ -333,7 +385,7 @@ The refinement demonstration uses the symmetric quadratic from the preference ex
 
 <a id="applications"></a>
 
-## Reinforcement learning: from hidden convexity to useful policies
+## Application: Reinforcement Learning and LLM Finetuning
 
 In reinforcement learning, each scalarized solve trains a policy for one balance of rewards. A collection of policies lets a user choose among those balances. KL-regularized tabular RL provides a setting where the geometry behind this collection can be analyzed explicitly.
 
@@ -449,7 +501,7 @@ Under the same per-slot PPO budget, the six SURF adapters provide more evenly di
 
 <a id="citation"></a>
 
-## Cite this work and following work
+## Citation & following work
 
 ```bibtex
 @inproceedings{jiang2026surf,
