@@ -148,3 +148,19 @@ const fmt=v=>v.toFixed(3),sci=v=>v<1e-12?'0':v.toExponential(2);
  lab.querySelector('[data-refine-play]').addEventListener('click',()=>{if(timer)stop();else{if(+round.value===maxRound)round.value=0;timer=setInterval(next,280);const b=lab.querySelector('[data-refine-play]');b.textContent='Pause';b.setAttribute('aria-pressed','true');}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});getHistory();update();
 }
+
+// Start the slide animation only while visible; keep playback under reader control.
+for(const figure of document.querySelectorAll('[data-surf-animation]')){
+ const image=figure.querySelector('[data-motion-image]'),button=figure.querySelector('[data-motion-toggle]');
+ const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let wantsToPlay=!motion.matches,inView=false,playing=false;
+ const sync=()=>{
+  const next=wantsToPlay&&inView&&!document.hidden;
+  if(next!==playing){image.src=next?image.dataset.motionSrc:image.dataset.stillSrc;playing=next;}
+  button.textContent=playing?'Stop animation':'Play animation';button.setAttribute('aria-pressed',String(playing));figure.dataset.playing=String(playing);
+ };
+ button.hidden=false;button.addEventListener('click',()=>{wantsToPlay=!playing;sync();});
+ new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync();},{threshold:0.05}).observe(figure);
+ motion.addEventListener('change',event=>{wantsToPlay=!event.matches;sync();});
+ document.addEventListener('visibilitychange',sync);sync();
+}

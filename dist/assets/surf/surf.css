@@ -49,3 +49,12 @@
 .surf-copy .research-table .surf-result-column{background:#edf6f3}.surf-copy .research-table thead .surf-result-column{color:#076b70}
 .surf-copy details.application-detail{background:#f8fafc}.surf-copy details.application-detail[open]{border-left:4px solid #6b96b4}.surf-copy details.application-detail h4{margin:28px 0 14px;color:#254f66}.surf-copy details.application-detail .surf-figure-link{margin-bottom:16px}
 @media(max-width:700px){.surf-copy .application-highlights{grid-template-columns:1fr;gap:14px}.surf-copy .application-result{padding:19px}.surf-copy .application-result .result-domain{min-height:0}.surf-copy .application-result .result-values{font-size:2rem;flex-wrap:nowrap}}
+
+/* Preference illustration and the original weight-traversal animation. */
+.surf-copy .preference-media-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:27px 0}
+.surf-copy .preference-media-card{min-width:0;margin:0;padding:16px;border:1px solid #d7e2ed;border-radius:10px;background:white;display:flex;flex-direction:column;align-items:start}
+.surf-copy .preference-media-stage{width:100%;aspect-ratio:4/3;display:grid;place-items:center;min-width:0}.surf-copy .paired-figure-link{display:block;width:100%;line-height:0;cursor:zoom-in}.surf-copy .paired-figure-link img{display:block;width:100%;height:auto;max-width:100%}
+.surf-copy .preference-media-card figcaption{font-size:.9rem;line-height:1.65;color:#4c647b;margin:14px 0 0}
+.surf-copy .weight-motion-frame{position:relative;width:100%}.surf-copy .weight-speed-tag{position:absolute;transform:translate(-50%,-50%);font-size:clamp(.8rem,1.5vw,1.2rem);font-weight:750;line-height:1.1;color:#0074b9;pointer-events:none;text-shadow:0 1px 1px white}.surf-copy .speed-fast-one{left:40.7%;top:41.5%}.surf-copy .speed-slow-one{left:47.1%;top:59.3%}.surf-copy .speed-fast-two{left:54.3%;top:70.5%}.surf-copy .speed-slow-two{left:64.6%;top:75.8%}
+.surf-copy .motion-toggle{font:inherit;font-size:.82rem;font-weight:550;line-height:1.4;padding:7px 11px;margin:13px 0 0;color:#2456b0;border:1px solid #b9cee3;border-radius:6px;background:#f5f9fe;cursor:pointer}.surf-copy .motion-toggle:hover{background:#eaf2fc}.surf-copy .motion-toggle:focus-visible{outline:3px solid #b8791e;outline-offset:4px}
+@media(max-width:700px){.surf-copy .preference-media-pair{grid-template-columns:1fr;gap:14px}.surf-copy .preference-media-stage{aspect-ratio:auto}.surf-copy .preference-media-card{padding:14px}.surf-copy .weight-speed-tag{font-size:clamp(.85rem,4.2vw,1.35rem)}}

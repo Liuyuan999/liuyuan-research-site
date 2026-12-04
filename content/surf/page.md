@@ -41,7 +41,31 @@ $$
 
 Different users may favor different trade-offs on the **Pareto front (PF)**, where improving one loss requires worsening another. Providing a collection of models lets users choose among these compromises. A **preference distribution** describes how densely the collection should represent different regions of the front.
 
-![A scalarization-weight dial selects a point on the Pareto front; a user's preference distribution describes the desired allocation of solutions.](../../dist/assets/surf/preferences-weight-front.png)
+<div class="preference-media-pair">
+<figure class="preference-media-card">
+<div class="preference-media-stage">
+<a class="paired-figure-link" href="../../dist/assets/surf/preferences-weight-front.png" target="_blank" rel="noopener" aria-label="Open the preference illustration at full resolution">
+<img src="../../dist/assets/surf/preferences-weight-front.png" width="1122" height="430" loading="lazy" decoding="async" alt="A scalarization-weight dial selects a point on the Pareto front; a user's preference distribution describes the desired allocation of solutions.">
+</a>
+</div>
+<figcaption>A weight selects one trade-off; a preference distribution allocates a collection.</figcaption>
+</figure>
+<figure class="preference-media-card" data-surf-animation>
+<div class="preference-media-stage">
+<a class="paired-figure-link" href="../../dist/assets/surf/weight-front-traversal.gif" target="_blank" rel="noopener" aria-label="Open the weight-to-front animation at full resolution">
+<div class="weight-motion-frame">
+<img src="../../dist/assets/surf/weight-front-traversal-still.png" data-motion-image data-motion-src="../../dist/assets/surf/weight-front-traversal.gif" data-still-src="../../dist/assets/surf/weight-front-traversal-still.png" width="704" height="526" loading="lazy" decoding="async" alt="As the weight advances in equal steps, the corresponding Pareto-front point travels at changing speeds.">
+<span class="weight-speed-tag speed-fast-one" aria-hidden="true">fast</span>
+<span class="weight-speed-tag speed-slow-one" aria-hidden="true">slow</span>
+<span class="weight-speed-tag speed-fast-two" aria-hidden="true">fast</span>
+<span class="weight-speed-tag speed-slow-two" aria-hidden="true">slow</span>
+</div>
+</a>
+</div>
+<figcaption>Equal steps in $w$ need not travel equal front distances.</figcaption>
+<button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" hidden>Play animation</button>
+</figure>
+</div>
 
 Before a particular region is prioritized, we can offer a collection that represents the full range of trade-offs evenly. For a two-objective front, this means placing solutions at equal arc-length intervals along the curve. This is the uniform-coverage target studied by SURF.
 
