@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {optimum,objectives,speed,trueCDF,phi,inversePhi,pchip,resolution,totalLength} from '../dist/assets/surf/surf-math.mjs';
 import * as refined from '../dist/assets/surf/surf-refinement-math.mjs';
 let derivativeRelativeError=0,inverseError=0;
@@ -53,9 +54,15 @@ assert.ok(Math.abs(eightSteps.weights[3]-exactSixteen.weights[3])<1e-5);
 const defaults=refined.runSURF(),first=defaults[0],lastDefault=defaults.at(-1);
 assert.equal(defaults.length,21);assert.equal(lastDefault.t,20);
 assert.deepEqual(refined.objectives(refined.initialDecision),[.8,.8]);
-assert.ok(first.innerError>.4);assert.ok(lastDefault.innerError<first.innerError/100);
-assert.ok(lastDefault.cdfError<first.cdfError/30);
-assert.ok(Math.abs(lastDefault.weights[3]-refined.inversePhi(.25))<.001);
+assert.ok(first.states.every(u=>u[0]===0&&u[1]===1));assert.ok(first.points.every(z=>z[0]===.8&&z[1]===.8));
+assert.equal(first.spacingCV,null);assert.ok(first.innerError>1.1);assert.ok(lastDefault.innerError<first.innerError/100);
+assert.ok(lastDefault.cdfError<first.cdfError/25);
+assert.ok(Math.abs(lastDefault.weights[3]-refined.inversePhi(.25))<.002);
+const exactInitialized=refined.runSURF(12,Infinity,20);
+assert.ok(exactInitialized[0].innerError>1.1);
+assert.ok(exactInitialized.slice(1).every(h=>h.innerError===0));
+assert.deepEqual([...defaults[0].cdf],[...defaults[1].cdf]);
+assert.ok(defaults.every(h=>h.cdfError+h.innerError<=1.5));
 // Compare the demonstration's numerical reference against a much finer integration.
 const fineResolution=131072;let integral=0,referenceMaxDifference=0;const fine=[];
 for(let i=0;i<=fineResolution;i++){if(i)integral+=(speed((i-1)/fineResolution)+speed(i/fineResolution))/(2*fineResolution);if(i%(fineResolution/resolution)===0)fine.push(integral);}
@@ -67,3 +74,18 @@ for(let i=0;i<=resolution;i++)vectorReferenceMaxDifference=Math.max(vectorRefere
 assert.ok(vectorReferenceMaxDifference<2e-6);
 const report={result:'passed',derivativeRelativeError,inverseError,referenceMaxDifference,vectorDerivativeError,vectorInverseError,vectorReferenceMaxDifference,observedLateRoundErrors:floors};
 console.log(JSON.stringify(report,null,2));
+
+// Check the recorded comparison independently of its rendering and generation runner.
+const baselines=JSON.parse(fs.readFileSync(new URL('../dist/assets/surf/quadratic-baselines.json',import.meta.url),'utf8'));
+assert.equal(baselines.cases.length,9);
+for(const {p,N,methods} of baselines.cases){
+ assert.deepEqual(Object.keys(methods).sort(),['nsga3','ols','umod']);
+ for(const [key,run] of Object.entries(methods)){
+  assert.equal(run.x.length,N+1);assert.equal(run.points.length,N+1);assert.equal(run.returned_count,N+1);
+  run.x.forEach((x,i)=>{assert.ok(x>=0&&x<=1&&(i===0||x>=run.x[i-1]));assert.ok(Math.abs(run.points[i][0]-(1-x)**2)<1e-12);assert.ok(Math.abs(run.points[i][1]-x*x)<1e-12);assert.ok(Math.abs(run.raw_objectives[i][0]-Math.sqrt(p)/2*(x-1)**2)<1e-12);});
+  if(key==='ols'){assert.equal(run.scalarization_solves,N+1);assert.ok(run.selected_optimistic_priorities.every(v=>v>0));run.weights.forEach((w,i)=>assert.ok(Math.abs(run.x[i]-Math.sqrt(p)*w/(1+(Math.sqrt(p)-1)*w))<1e-12));}
+  else assert.equal(run.vector_evaluations,481*(N+1));
+ }
+ assert.equal(methods.umod.pf_model_updates,4);
+}
+console.log('Recorded quadratic comparison: nine settings and 27 baseline runs verified.');

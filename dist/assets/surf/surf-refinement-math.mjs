@@ -26,9 +26,11 @@ export function runSURF(N=12,K=1,rounds=20,alpha=.5) {
   let cdf = Float64Array.from({length:resolution+1},(_,i)=>i/resolution);
   let states = Array.from({length:N+1},()=>[...initialDecision]);
   const history = [];
+  // Frame zero is untrained. Each solved frame records the CDF used for its weights,
+  // then reconstructs the map for the next frame.
   for(let t=0;t<=rounds;t++) {
     const weights = Array.from({length:N+1},(_,n)=>inverseGrid(cdf,n/N));
-    states = states.map(([u1,u2],n)=>{
+    if(t>0) states = states.map(([u1,u2],n)=>{
       const w = weights[n];
       if(K===Infinity) return optimum(w);
       // Gradient descent on w h_1 + (1-w) h_2, with step size 5/8.
@@ -45,8 +47,8 @@ export function runSURF(N=12,K=1,rounds=20,alpha=.5) {
     const total = cumulative.at(-1);
     const cdfError = Math.max(...cdf.map((value,i)=>Math.abs(value-trueCDF[i])));
     const innerError = Math.max(...states.map((u,n)=>{const exact=optimum(weights[n]);return Math.hypot(u[0]-exact[0],u[1]-exact[1]);}));
-    history.push({t,weights,states:states.map(u=>[...u]),points,cdf:new Float64Array(cdf),cdfError,innerError,spacingCV:cv(lengths)});
-    if(total>1e-14) {
+    history.push({t,weights,states:states.map(u=>[...u]),points,cdf:new Float64Array(cdf),cdfError,innerError,spacingCV:total>1e-14?cv(lengths):null});
+    if(t>0 && total>1e-14) {
       const reconstructed = pchip(weights,cumulative.map(value=>value/total));
       cdf = Float64Array.from(cdf,(value,i)=>(1-alpha)*value+alpha*reconstructed(i/resolution));
       cdf[0]=0; cdf[resolution]=1;

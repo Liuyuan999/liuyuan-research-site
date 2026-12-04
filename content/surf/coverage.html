@@ -1,7 +1,14 @@
-<div class="demo surf-coverage" data-surf-coverage>
-<div class="lab-top"><div><div class="eyebrow">Quadratic example</div><h3>Change the mapping, keep the curve</h3></div><span class="model-tag">Fixed evaluation front</span></div>
-<div class="demo-controls"><label for="gear-parameter">Traversal distortion <var>p</var></label><input id="gear-parameter" data-gear type="range" min="1" max="10" value="9"><output for="gear-parameter" data-gear-count>9</output></div>
-<div class="demo-controls"><label for="sample-count">Front segments <var>N</var></label><input id="sample-count" data-segments type="range" min="4" max="40" value="9"><output for="sample-count" data-count>9</output></div>
-<svg class="surf-objective-plot" data-coverage-plot viewBox="0 0 440 440" role="img" aria-label="The fixed quadratic evaluation front with uniform-weight and equal-arc samples"></svg>
-<div class="legend"><span>Uniform weights</span><span>Equal arc length</span></div><p class="metric" data-metric aria-live="polite"></p>
+<div class="demo lab surf-coverage" data-surf-coverage aria-busy="true">
+<div class="lab-top"><div><div class="eyebrow">Quadratic example</div><h3>Compare how methods cover the front</h3></div><span class="model-tag">Fixed evaluation front</span></div>
+<div class="coverage-settings"><label for="gear-parameter"><span>Traversal distortion <var>p</var></span><select id="gear-parameter" data-gear><option value="1">1</option><option value="4">4</option><option value="9" selected>9</option></select></label><label for="sample-count"><span>Front segments <var>N</var></span><select id="sample-count" data-segments><option value="9" selected>9 (10 solutions)</option><option value="15">15 (16 solutions)</option><option value="31">31 (32 solutions)</option></select></label></div>
+<fieldset class="coverage-methods"><legend>Methods</legend>
+<label><input type="checkbox" value="uniform" checked><span class="method-symbol" style="color:#2456b0" aria-hidden="true">●</span>Uniform Weight</label>
+<label><input type="checkbox" value="surf" checked><span class="method-symbol" style="color:#087e83" aria-hidden="true">○</span>SURF (ours)</label>
+<label><input type="checkbox" value="nsga3"><span class="method-symbol" style="color:#cf8524" aria-hidden="true">▲</span>NSGA-III</label>
+<label><input type="checkbox" value="umod"><span class="method-symbol" style="color:#8252aa" aria-hidden="true">◆</span>UMOD</label>
+<label><input type="checkbox" value="ols"><span class="method-symbol" style="color:#be4f79" aria-hidden="true">+</span>OLS</label>
+</fieldset>
+<svg class="surf-objective-plot" data-coverage-plot viewBox="0 0 440 440" role="img" aria-label="Selectable methods' solutions on the same fixed quadratic evaluation front"></svg>
+<p class="metric" data-metric aria-live="polite">Loading comparison data…</p><div class="coverage-results" data-coverage-results></div>
+<p class="plot-reading">Arc-gap CV measures spacing variation; lower is more even. Front span is the fraction of the curve between the two outermost solutions.</p>
 </div>

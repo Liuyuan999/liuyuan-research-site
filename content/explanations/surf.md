@@ -28,7 +28,17 @@ University of Rochester · NeurIPS 2026
 
 <a id="moo"></a>
 
-**Multi-objective optimization (MOO)** minimizes competing losses: $\min_{\mathbf u\in\mathcal U}\mathbf h(\mathbf u)=[h_1(\mathbf u);\ldots;h_M(\mathbf u)]$. **Linear scalarization** combines them as $\operatorname{LS}_{\mathbf h}(\mathbf u;\mathbf w)=\sum_{m=1}^M w_mh_m(\mathbf u)$, with $w_m\geq0$ and $\sum_mw_m=1$.
+**Multi-objective optimization (MOO)** minimizes competing losses over a feasible set $\mathcal U$:
+
+$$
+\min_{\mathbf u\in\mathcal U}\mathbf h(\mathbf u)=[h_1(\mathbf u);\ldots;h_M(\mathbf u)].
+$$
+
+**Linear scalarization** combines the losses into one objective:
+
+$$
+\operatorname{LS}_{\mathbf h}(\mathbf u;\mathbf w)=\sum_{m=1}^{M}w_mh_m(\mathbf u),\qquad w_m\geq0,\quad\sum_{m=1}^{M}w_m=1.
+$$
 
 Different users may favor different trade-offs on the **Pareto front (PF)**, where improving one loss requires worsening another. Providing a collection of models lets users choose among these compromises. A **preference distribution** describes how densely the collection should represent different regions of the front.
 
@@ -36,17 +46,28 @@ Different users may favor different trade-offs on the **Pareto front (PF)**, whe
 
 Before a particular region is prioritized, we can offer a collection that represents the full range of trade-offs evenly. For a two-objective front, this means placing solutions at equal arc-length intervals along the curve. This is the uniform-coverage target studied by SURF.
 
-Varying scalarization weights generates a collection of solutions, but equal weight increments can produce very different movements along the front. The interactive example below keeps the front fixed and changes how weights move the solutions along it. Blue points use uniformly spaced weights. Green points occupy equal arc-length positions on the same curve.
+Varying scalarization weights generates a collection of solutions, but equal weight increments can produce very different movements along the front. The example compares **Uniform Weight**, **SURF's uniform arc-length targets**, **NSGA-III**, **UMOD**, and **OLS** on the same quadratic problem. Each selected method has its own marker shape and color.
 
-The **parameter $p$ controls distortion in the weight-to-front map**. Increasing $p$ from 1 to 10 makes uniformly spaced weights produce stronger clustering near one end of the front, while the plotted curve stays fixed. The **segment count $N$** sets the budget: each rule produces $N+1$ solutions.
+The **parameter $p$ controls distortion in the weight-to-front map**. Increasing it from 1 to 9 strengthens the clustering induced by uniform weights while the displayed curve stays fixed. The **segment count $N$** sets the collection size to $N+1$ solutions. The recorded comparison includes $p\in\{1,4,9\}$ and $N\in\{9,15,31\}$.
 
 [Open the coverage demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#interactive)
 
-![The fixed quadratic front with uniform-weight points in blue and equal-arc points in green.](../../dist/assets/surf/interactive-illustration-preview.png)
+![Selectable Uniform Weight, SURF, NSGA-III, UMOD, and OLS solutions on the same fixed quadratic evaluation front.](../../dist/assets/surf/interactive-illustration-preview.png)
 
-*Shown at $p=9$ with 10 solutions per rule ($N=9$). Blue points use uniform weights and green points use equal arc-length positions. Both axes have the same unit scale. Equal spacing is measured along the curve.*
+*Shown at $p=9$ with $N=9$, giving 10 solutions per method. All methods are visible in this snapshot and can be selected individually in the demonstration. Both objective axes have the same unit scale.*
 
-**Takeaways.** More samples provide more choices, while the weight-to-front map determines where those choices fall. Equal arc-length targets correct the clustering produced by uniform weights. The arc-gap CV readout measures the relative variation in the blue points' traveled distances, so zero means equal arc-length gaps.
+**Takeaways.** The allocation rule determines which compromises a collection represents. Arc-gap CV measures the relative variation in neighboring traveled distances, so zero means equal arc-length gaps. Front span measures how much of the curve lies between the collection's outermost solutions; reading both values shows spacing and extent together.
+
+<details>
+<summary>Comparison settings and point sets</summary>
+
+The NSGA-III, UMOD, and OLS point sets were computed for this illustration. NSGA-III and UMOD use seed 7, $N+1$ population members, and $481(N+1)$ objective-vector evaluations each. UMOD runs 240 generations and makes four learned-front/preference updates. OLS uses $N+1$ exact scalarized solves, selecting weights through optimistic support priorities. Uniform Weight and SURF use the exact quadratic solution path, with SURF selecting equal-arc targets in the fixed evaluation coordinates.
+
+The population methods share an objective-evaluation budget; the analytic scalarization methods use their stated oracle budgets. The metrics describe these toy collections. The stored points are displayed directly, without inserting endpoints or projecting solutions onto the front.
+
+[NSGA-III](https://pymoo.org/algorithms/moo/nsga3.html) · [UMOD](https://openreview.net/pdf?id=WoEXVQcHFw) · [OLS implementation](https://github.com/LucasAlegre/morl-baselines/blob/ee60a9bd16a6a77e4d0a28239925ad349ba9bb38/morl_baselines/multi_policy/linear_support/linear_support.py) · [Point sets and full settings](../../dist/assets/surf/quadratic-baselines.json)
+
+</details>
 
 <details>
 <summary>The exact quadratic example from Appendix F.1</summary>
@@ -177,7 +198,9 @@ The two losses compete between $\mathbf u=[0;0]$ and $\mathbf u=[1;1]$. Along th
 
 ![A desired front fraction is mapped through the inverse CDF to a scalarization weight and its objective-space trade-off.](../../dist/assets/surf/preference-preview.png)
 
-*At $q_n=0.25$, the inverse CDF selects $w_n\approx0.103$. The green arc covers one quarter of the total front length; both objective axes range from 0 to 1.*
+*With $N=12$ segments, selecting $n=3$ gives $q_n=3/12=0.25$ and $w_n\approx0.103$. Every marked position is selectable; both objective axes range from 0 to 1.*
+
+Choose the segment count $N$, then select any index $n=0,\ldots,N$ through the controls or the marked points. The selected preference is $q_n=n/N$; increasing $N$ gives a finer set of front positions.
 
 For example, requesting the first quarter of the front gives $w_n\approx0.103$, rather than $0.25$. Choosing $w=0.25$ directly would reach about 39.5% of this front. The inverse map adjusts the dial to deliver the requested position. Moving to $q_n=0.75$ favors a lower first loss and gives the symmetric weight $w_n\approx0.897$.
 
@@ -261,17 +284,17 @@ The same symmetric quadratic lets us examine these updates against a reference C
 
 [Open the SURF refinement demonstration](https://liuyuan999.github.io/liuyuan-research-site/papers/surf/#refinement-demo)
 
-![The symmetric objective-space front and estimated CDF, with CDF and inner optimization errors plotted side by side across SURF refinement rounds.](../../dist/assets/surf/refinement-preview.png)
+![Three aligned panels show the symmetric Pareto front, the estimated CDF, and a shared plot of CDF error, inner optimization error, and their sum.](../../dist/assets/surf/refinement-preview.png)
 
-*Shown at round 20 with $N=12$, one gradient step per slot in each round, and $\alpha=0.5$. The objective-space view shows the current solutions, the exact optima at their assigned weights, and the equal-arc targets. The CDF and inner optimization error plots follow the same round control, with fixed linear axes.*
+*Shown at round 20 with $N=12$, one gradient step per slot in each round, and $\alpha=0.5$. The three panels show current solutions and equal-arc targets, the CDF estimate, and the two errors with their sum. All panels follow the same round control.*
 
-The default uses **one gradient step per slot**, **20 refinement rounds**, and $\alpha=0.5$. Every slot starts from $\mathbf u_n^{(-1)}=[0;1]$, whose objective vector is $(0.8,0.8)$. The gray marker shows this initial checkpoint. At round 0, the solutions have received their first gradient step and still lie visibly away from the front. By round 20, the weight assigned to the quarter-front target moves from $0.25$ to about $0.1034$, close to the reference $\Phi^{-1}(0.25)\approx0.1029$.
+The default uses **one gradient step per slot**, **20 refinement rounds**, and $\alpha=0.5$. At initialization, $t=0$, every slot is at $\mathbf u=[0;1]$, whose objective vector is $(0.8,0.8)$. All blue points therefore coincide. Training begins at $t=1$; the current solutions then spread toward the front and its equal-arc targets. By round 20, the weight assigned to the quarter-front target is about $0.1044$, compared with the reference $\Phi^{-1}(0.25)\approx0.1029$.
 
-In the objective-space plot, blue points show the current solutions, gold crosses show the exact optima for their current weights, and green rings show the equal-arc targets. Blue-to-gold differences reflect inner optimization error, while gold-to-green differences reflect the weight allocation. Inexact solutions may lie away from the front as well as away from the optimum for their assigned weight. Advancing the inner solver brings them toward the gold crosses; refining the CDF moves those crosses toward the green targets.
+Blue points show current solutions, while green rings mark equal-arc targets. The adjacent CDF panel shows how the estimated map changes as those solutions improve. The error panel plots CDF discrepancy $\|\Phi_t-\Phi\|_\infty$, inner optimization error $\max_n\|\mathbf x_n^{(t)}-\mathbf x_{w_n^{(t)}}^*\|$, and their sum on a fixed linear axis. Here $\mathbf x=\mathbf u$.
 
-The controls expose two sources of error. The default **1 gradient step** shows how warm starts bring the solutions toward their changing weighted optima. Selecting **8 gradient steps** or **Exact solution** makes the comparison across segment counts focus more closely on reconstruction accuracy. Increasing $N$ improves geometric resolution once the solutions track their weights accurately.
+From initialization to round 20, inner error falls from about $1.131$ to $0.00281$, while CDF error falls from about $0.163$ to $0.00574$. Their plotted sum falls from about $1.294$ to $0.00855$. The theorem below scales the inner term by $C(N)$ when combining the two errors.
 
-The two error plots show these effects side by side over rounds 0–20. CDF error is $\|\Phi_t-\Phi\|_\infty$; inner optimization error is $\max_n\|\mathbf x_n^{(t)}-\mathbf x_{w_n^{(t)}}^*\|$, with $\mathbf x=\mathbf u$ in this example. Both plots use fixed linear axes. Under the default settings, inner error falls from about $0.424$ at round 0 to $0.00211$ at round 20, while CDF error falls from about $0.163$ to $0.00395$. Selecting **Exact solution** makes the inner-error trace zero throughout.
+The default **1 gradient step** shows how warm starts bring the solutions toward their changing weighted optima. Selecting **8 gradient steps** or **Exact solution** makes the comparison across segment counts focus more closely on reconstruction accuracy. With **Exact solution**, inner error is zero from the first solve onward. Increasing $N$ improves geometric resolution once the solutions track their weights accurately.
 
 ### What the convergence bound tells us
 
@@ -304,7 +327,7 @@ $$
 
 Remark 1 requires $K$ inner steps to reduce the distance to the scalarized optimum by a factor of $\mathcal O(s(1)/N)$. For a linearly convergent solver, this yields a logarithmic budget in $N$. Theorem 1 also requires sufficiently many segments relative to the path's speed variation and smoothness. Under the stated conditions, Equation 16 relates the CDF and solution accuracy to neighboring-gap CV, giving $\mathcal O(N^{-1})$ spacing CV after sufficient refinement.
 
-The refinement demonstration uses the symmetric quadratic from the preference example, with $\mathbf x=\mathbf u$. It fixes $\alpha=0.5$ and uses piecewise cubic Hermite interpolation (PCHIP) for cumulative chord lengths at the current weights. Finite inner solves use gradient descent with step size $5/8$, initialized at $\mathbf u_n^{(-1)}=[0;1]$ in each slot and continued from the preceding round. The exact-solve option uses $\mathbf u_w^*$ directly. Dense numerical integration supplies the reference CDF. The late-round readout uses 120 outer updates with exact inner solves at the selected $N$.
+The refinement demonstration uses the symmetric quadratic from the preference example, with $\mathbf x=\mathbf u$. It fixes $\alpha=0.5$ and uses piecewise cubic Hermite interpolation (PCHIP) for cumulative chord lengths at the current weights. Finite inner solves use gradient descent with step size $5/8$, initialized at $\mathbf u_n^{(-1)}=[0;1]$ in each slot and continued from the preceding round. The exact-solve option uses $\mathbf u_w^*$ directly. Dense numerical integration supplies the reference CDF. The display includes the untrained initialization at $t=0$ and then counts completed inner updates. Algorithm 1 denotes the pre-training checkpoints by $\mathbf u_n^{(-1)}$. Each trained frame shows the CDF used to select its weights; reconstruction from that frame supplies the next map.
 
 </details>
 
