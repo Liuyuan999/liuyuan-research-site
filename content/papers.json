@@ -57,7 +57,16 @@
         "url": "https://liuyuan999.github.io/"
       }
     ],
-    "bib_venue": "Advances in Neural Information Processing Systems"
+    "bib_venue": "Advances in Neural Information Processing Systems",
+    "talk": {
+      "video": "https://github.com/Liuyuan999/liuyuan-research-site/releases/download/surf-talk-2026/SURF-talk.mp4",
+      "slides": "assets/surf/talk/SURF-talk-slides.pdf",
+      "thumbnail": "assets/surf/talk/cover.jpg",
+      "duration": "PT13M53S",
+      "duration_seconds": 833.1183333333333,
+      "published": "2026-12-10",
+      "release": "https://github.com/Liuyuan999/liuyuan-research-site/releases/tag/surf-talk-2026"
+    }
   },
   {
     "slug": "retailagent",

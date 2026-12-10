@@ -75,6 +75,7 @@ def publication_row(p):
  if p.get('code'):links+=f'<a href="{p["code"]}">Code</a>'
  if p.get('citation_file'):links+=f'<a href="{e(p["citation_file"])}" download>BibTeX</a>'
  if p.get('project_page',True):links+=f'<a href="papers/{slug}/">Project page</a>'
+ if p.get('talk'):links+=f'<a href="papers/{slug}/#talk">Talk</a>'
  if PUBLISH_VIDEOS and p.get('project_page',True):links+=f'<a href="videos/{slug}/">Video storyboard</a>'
  venue=e(p['venue']) if p['venue']!='Preprint' else 'arXiv preprint'
  note='<p class="pub-note">'+e(p['venue_note'])+'</p>' if p.get('venue_note') else ''

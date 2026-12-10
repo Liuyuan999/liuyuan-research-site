@@ -8,7 +8,7 @@ description: "A tutorial on Pareto-front coverage, scalarization geometry, and w
 **Liuyuan Jiang, Chentong Huang, Lisha Chen**<br>
 University of Rochester · NeurIPS 2026
 
-[Paper](https://arxiv.org/abs/2605.20619) · [Code](https://github.com/Liuyuan999/MOO_Uniform_PF) · [Poster PDF](../../dist/assets/surf/SURF-poster.pdf)
+[Paper](https://arxiv.org/abs/2605.20619) · [Code](https://github.com/Liuyuan999/MOO_Uniform_PF) · [Talk](#talk) · [Slides PDF](../../dist/assets/surf/talk/SURF-talk-slides.pdf) · [Poster PDF](../../dist/assets/surf/SURF-poster.pdf)
 
 <a id="tldr"></a>
 
@@ -24,6 +24,25 @@ University of Rochester · NeurIPS 2026
 - **SURF learns how weights traverse the front.** It estimates cumulative distance from the current solutions and places the next weights at equal distance targets.
 - **Training continues as weights change.** Each scalarized problem receives finite inner updates, warm-started from its preceding checkpoint. Under the paper's regularity and inner-solver conditions, the joint estimation and optimization error contracts geometrically to an $\mathcal O(N^{-2})$ reconstruction floor, where $N$ is the number of front segments.
 - **The allocation matters in applications.** In Deep Sea Treasure, SURF reduces spacing CV from **1.091 to 0.081** relative to uniform weights under a matched total inner-iteration budget, while also improving front approximation. [Table 1](https://arxiv.org/html/2605.20619v2#S4.T1).
+
+<div class="surf-talk" id="talk" role="region" aria-labelledby="talk-title">
+<div class="talk-heading">
+<div>
+<p class="talk-meta">DynaFront at NeurIPS 2026 · 13 min 53 sec</p>
+<h3 id="talk-title">Watch the talk</h3>
+</div>
+<a class="button" href="../../dist/assets/surf/talk/SURF-talk-slides.pdf" target="_blank" rel="noopener">Slides (PDF)</a>
+</div>
+<video class="surf-talk-video" controls playsinline preload="metadata" poster="../../dist/assets/surf/talk/cover.jpg" width="1600" height="900" aria-label="SURF research talk presented by Liuyuan Jiang">
+<source src="https://github.com/Liuyuan999/liuyuan-research-site/releases/download/surf-talk-2026/SURF-talk.mp4" type="video/mp4">
+<p><a href="https://github.com/Liuyuan999/liuyuan-research-site/releases/download/surf-talk-2026/SURF-talk.mp4">Download the talk recording</a>.</p>
+</video>
+<div class="talk-links">
+<p>Liuyuan Jiang · University of Rochester</p>
+<a href="https://github.com/Liuyuan999/liuyuan-research-site/releases/download/surf-talk-2026/SURF-talk.mp4" download>Download video (MP4)</a>
+<a href="https://github.com/Liuyuan999/liuyuan-research-site/releases/tag/surf-talk-2026">On GitHub</a>
+</div>
+</div>
 
 [Example](#interactive) · [The weight dial](#weight-dial) · [SURF Algorithm](#algorithm) · [Applications](#applications) · [Citation](#citation)
 
