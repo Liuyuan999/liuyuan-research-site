@@ -159,3 +159,27 @@
 @media (max-width: 550px) {
   .bigap-boundary-plots { grid-template-columns: 1fr; }
 }
+
+.bigap-hero-deck { margin: 11px 0 0; }
+.bigap-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.bigap-eda-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 4px;
+}
+.bigap-eda-cards > div {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f6f9fc;
+}
+.bigap-eda-cards h4 { margin: 0 0 7px; }
+.bigap-eda-cards p { margin: 0; }
+@media (max-width: 620px) {
+  .bigap-eda-cards { grid-template-columns: 1fr; }
+}

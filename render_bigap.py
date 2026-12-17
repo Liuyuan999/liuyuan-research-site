@@ -1,17 +1,18 @@
+from hashlib import sha256
 from string import Template
 
 
 def bigap_project_page(paper):
     pdf = e(paper['pdf'])
     sections = [
-        ('takeaway', 'TL;DR'), ('idea', 'Method'), ('interactive', 'Inverse cut design'),
-        ('eda', 'EDA example and results'), ('citation', 'Citation'),
+        ('takeaway', 'TL;DR'), ('eda', 'EDA examples and results'), ('eda-fit', 'Where BiGAP fits'),
+        ('idea', 'Method'), ('interactive', 'Inverse cut design'), ('citation', 'Citation'),
     ]
     toc = '<aside class="toc" aria-label="Page contents"><div class="eyebrow">On this page</div>'
     toc += ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in sections) + '</aside>'
     template = Template((ROOT / 'content/bigap.html').read_text())
     body = template.substitute(
-        title=e(paper['title']), authors=authorshtml(paper), forum=e(paper['paper']), pdf=pdf,
+        title=e(paper['title']), authors=authorshtml(paper), forum=e(paper['paper']), pdf=pdf, code=e(paper['code']),
         venue=e(paper['venue']), toc=toc, bibtex=e(bib(paper)), credit=contribution_note(paper),
         overview=original_paper_figure(paper, 0), results=original_paper_figure(paper, 1),
         formulation=extra_math('bigap-formulation', 'Optimistic bilevel objective'),
@@ -23,7 +24,8 @@ def bigap_project_page(paper):
         eda_math=extra_math('bigap-eda', 'Reference mismatch and cut budget'),
     )
     page = head('BiGAP | Liuyuan Jiang', paper['description'], 2, 'papers/bigap/')
-    page = page.replace('</head>', '<link rel="stylesheet" href="../../assets/bigap/bigap.css"></head>')
+    css_revision = sha256((D / 'assets/bigap/bigap.css').read_bytes()).hexdigest()[:12]
+    page = page.replace('</head>', f'<link rel="stylesheet" href="../../assets/bigap/bigap.css?v={css_revision}"></head>')
     updated = date.fromisoformat(SITE['page_updated']['papers/bigap/']).strftime('%B %-d, %Y')
     scripts = (
         '<script src="../../assets/bigap/bigap.js" defer></script>'

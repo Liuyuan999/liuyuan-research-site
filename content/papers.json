@@ -16,7 +16,7 @@
     "topic": "Bilevel Optimization",
     "paper": "https://openreview.net/forum?id=gvdDKcsWdu",
     "pdf": "https://openreview.net/pdf?id=gvdDKcsWdu",
-    "description": "Tune a continuous design through a binary submodular response, with applications to die partitioning and gate sizing.",
+    "description": "Co-design continuous placement and boundaries with binary gate sizes and die assignments using graph-cut lower-level solves.",
     "citation_file": "resources/bigap.bib",
     "sources": [
       {
@@ -31,7 +31,8 @@
     "equal_contribution": [
       "Liuyuan Jiang",
       "Daiyuan Li"
-    ]
+    ],
+    "code": "https://github.com/Liuyuan999/Submodular_bilevel"
   },
   {
     "slug": "surface",
