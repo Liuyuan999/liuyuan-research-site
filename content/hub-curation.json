@@ -1,5 +1,5 @@
 {
-  "ordering": "SURFACE first as the newest paper; SURF retains its author-requested featured position. Remaining papers are ordered by publication year and public release month.",
+  "ordering": "BiGAP leads as the latest acceptance, followed by SURFACE and the featured SURF project. Remaining papers are ordered by year and release month.",
   "release_months": {
     "retailagent": "2026-08",
     "surf": "2026-05",
@@ -8,7 +8,8 @@
     "smoothness": "2025-09",
     "pbgd-free": "2025-07",
     "blocc": "2024-06",
-    "surface": "2026-11"
+    "surface": "2026-11",
+    "bigap": "2026-12"
   },
   "date_sources": {
     "arxiv": "The YYMM prefix of the primary arXiv identifier records the submission month.",
@@ -22,7 +23,8 @@
     "surf": "SURF",
     "retailagent": "RetailAgent",
     "birq": "BiRQ",
-    "surface": "SURFACE"
+    "surface": "SURFACE",
+    "bigap": "BiGAP"
   },
   "visual_evidence": {
     "surf": "Section 2 and Figures 1–2: nonuniform traversal speed and inverse arc-length CDF; Theorem 1 requires regularity and has a finite-sampling floor.",
@@ -32,9 +34,11 @@
     "pbgd-free": "Definition 1, Algorithm 1, Theorem 3, Figure 1: single-step lower update, no value-function loop; flatness controls omitted-gradient bias.",
     "smoothness": "Section III and IV, Table I: directional-derivative cancellation. Home preview is the exact toy H=x²/2+γ(y−x)² at γ=5 and F=min_y H=x²/2, not experimental data.",
     "blocc": "Section 2.1, Equation 8, Figure 1: the value-function gradient includes the multiplier contribution from moving constraints.",
-    "surface": "Figure 4 and Section 5.1: the three-objective controlled example compares uniform weights with SURFACE under uniform and focused PF preferences. The homepage uses the original figure."
+    "surface": "Figure 4 and Section 5.1: the three-objective controlled example compares uniform weights with SURFACE under uniform and focused PF preferences. The homepage uses the original figure.",
+    "bigap": "Figure 1 outlines the value-gap penalty and randomized smoothing. Section 5.2 and Figure 4 report the ibm01 die-boundary calibration benchmark."
   },
   "display_priority": [
+    "bigap",
     "surface",
     "surf"
   ],
@@ -70,6 +74,10 @@
     "surface": {
       "headline": "SURFACE · Match a desired preference distribution",
       "idea": "Estimate how weight regions map to front area, then redistribute a finite collection of solutions."
+    },
+    "bigap": {
+      "headline": "BiGAP · Tune a design through a discrete response",
+      "idea": "Keep the lower-level decisions binary while using submodular minimization and randomized smoothing to update the design."
     }
   }
 }

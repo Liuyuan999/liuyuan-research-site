@@ -1,0 +1,70 @@
+.bigap-project .bigap-affiliations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: .9rem;
+  color: var(--muted);
+}
+.bigap-project .bigap-details {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 22px 0;
+  padding: 14px 18px;
+}
+.bigap-details summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.bigap-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 3.4rem;
+  align-items: center;
+  gap: 10px 16px;
+  max-width: 28rem;
+  margin-bottom: 1.25rem;
+}
+.bigap-controls[hidden] { display: none; }
+.bigap-demo .bigap-controls input[type="range"] { width: 100%; }
+.bigap-lengths, .bigap-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+  margin: 1.25rem 0;
+}
+.bigap-lengths > div, .bigap-stats > div {
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+}
+.bigap-lengths > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bigap-lengths .minimum {
+  background: #e8f5f1;
+  border-color: #278477;
+}
+.bigap-lengths strong, .bigap-stats strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.bigap-lengths small {
+  display: block;
+  color: var(--muted);
+}
+.bigap-stats strong {
+  font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+  color: #14685d;
+}
+.bigap-stats span {
+  display: block;
+  font-size: .9rem;
+  color: var(--muted);
+}
+@media (max-width: 470px) {
+  .bigap-stats { grid-template-columns: 1fr; }
+  .bigap-lengths > div { padding: .5rem; }
+  .bigap-lengths { gap: .35rem; }
+}

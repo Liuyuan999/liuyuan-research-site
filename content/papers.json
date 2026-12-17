@@ -1,5 +1,57 @@
 [
   {
+    "slug": "bigap",
+    "short": "BiGAP",
+    "title": "Bilevel Optimization with Discrete Submodular Lower Levels",
+    "authors": [
+      "Liuyuan Jiang",
+      "Daiyuan Li",
+      "Chen-Chia Chang",
+      "Wan-Hsuan Lin",
+      "Lisha Chen"
+    ],
+    "author_links": [
+      {
+        "name": "Liuyuan Jiang",
+        "url": "https://openreview.net/profile?id=~Liuyuan_Jiang1"
+      },
+      {
+        "name": "Daiyuan Li",
+        "url": "https://openreview.net/profile?id=~Daiyuan_Li3"
+      },
+      {
+        "name": "Chen-Chia Chang",
+        "url": "https://openreview.net/profile?id=~Chen-Chia_Chang1"
+      },
+      {
+        "name": "Wan-Hsuan Lin",
+        "url": "https://openreview.net/profile?id=~Wan-Hsuan_Lin1"
+      },
+      {
+        "name": "Lisha Chen",
+        "url": "https://openreview.net/profile?id=~Lisha_Chen1"
+      }
+    ],
+    "year": 2027,
+    "venue": "ICLR 2027",
+    "bib_venue": "International Conference on Learning Representations",
+    "topic": "Bilevel Optimization",
+    "paper": "https://openreview.net/forum?id=gvdDKcsWdu",
+    "pdf": "https://openreview.net/pdf?id=gvdDKcsWdu",
+    "description": "Tune a continuous design through a binary submodular response, with applications to die partitioning and gate sizing.",
+    "citation_file": "resources/bigap.bib",
+    "sources": [
+      {
+        "label": "OpenReview",
+        "url": "https://openreview.net/forum?id=gvdDKcsWdu"
+      },
+      {
+        "label": "Paper PDF",
+        "url": "https://openreview.net/pdf?id=gvdDKcsWdu"
+      }
+    ]
+  },
+  {
     "slug": "surface",
     "short": "SURFACE",
     "title": "SURFACE: Preference Distribution Matching on Pareto Fronts via Scalarization Steering",

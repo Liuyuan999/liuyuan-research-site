@@ -1,0 +1,31 @@
+from string import Template
+
+
+def bigap_project_page(paper):
+    pdf = e(paper['pdf'])
+    authors = [
+        '<a href="' + e(author['url']) + '">' + e(author['name']) + '</a><sup>' + str(affiliation) + '</sup>'
+        for author, affiliation in zip(paper['author_links'], (1, 2, 3, 4, 1))
+    ]
+    sections = [
+        ('takeaway', 'TL;DR'), ('idea', 'Method'), ('interactive', 'Inverse cut design'),
+        ('eda', 'EDA results'), ('citation', 'Citation'),
+    ]
+    toc = '<aside class="toc" aria-label="Page contents"><div class="eyebrow">On this page</div>'
+    toc += ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in sections) + '</aside>'
+    template = Template((ROOT / 'content/bigap.html').read_text())
+    body = template.substitute(
+        title=e(paper['title']), authors=', '.join(authors), forum=e(paper['paper']), pdf=pdf,
+        venue=e(paper['venue']), toc=toc, bibtex=e(bib(paper)),
+        overview=original_paper_figure(paper, 0), results=original_paper_figure(paper, 1),
+        formulation=extra_math('bigap-formulation', 'Optimistic bilevel objective'),
+        penalty=extra_math('bigap-penalty', 'Value-gap penalty'),
+        smoothing=extra_math('bigap-smoothing', 'Randomized smoothing'),
+        oracle=extra_math('bigap-oracle', 'Two-solve gradient at a randomized query'),
+        corridors=extra_math('bigap-corridors', 'Exact cut lengths'),
+        eda_math=extra_math('bigap-eda', 'Reference mismatch and cut budget'),
+    )
+    page = head('BiGAP | Liuyuan Jiang', paper['description'], 2, 'papers/bigap/')
+    page = page.replace('</head>', '<link rel="stylesheet" href="../../assets/bigap/bigap.css"></head>')
+    updated = date.fromisoformat(SITE['page_updated']['papers/bigap/']).strftime('%B %-d, %Y')
+    return page + body + '<script src="../../assets/bigap/bigap.js" defer></script>' + footer(2, updated=updated)

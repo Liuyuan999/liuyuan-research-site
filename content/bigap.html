@@ -1,0 +1,87 @@
+<main id="main" class="wrap refined-project professional-project bigap-project">
+  <header class="project-hero refined-hero">
+    <a class="route-back" href="../../index.html#papers">Publications &amp; projects</a>
+    <div class="paper-identity">
+      <p class="meta"><span class="venue">Accepted at $venue</span></p>
+      <h1>$title</h1>
+      <p class="authors">$authors</p>
+      <p class="bigap-affiliations"><span><sup>1</sup> University of Rochester</span><span><sup>2</sup> University of Pennsylvania</span><span><sup>3</sup> Duke University</span><span><sup>4</sup> QuEra</span></p>
+      <div class="actions"><a class="button primary" href="$pdf">Download PDF</a><a class="button" href="$forum">OpenReview</a><a class="text-action" href="#citation">Cite</a></div>
+    </div>
+  </header>
+  <div class="project-layout">
+    $toc
+    <article class="article">
+      <section id="takeaway">
+        <h2>TL;DR</h2>
+        <div class="takeaway"><p>How do you tune a chip’s die boundary when moving it can abruptly change the partition? BiGAP penalizes lower-level suboptimality and averages the resulting objective over nearby designs. Its lower-level solves keep the cell assignments binary.</p></div>
+        $overview
+      </section>
+      <section id="idea">
+        <h2>Optimize through a discrete response</h2>
+        <p>The upper level chooses a continuous design <var>x</var> from the set <var>X</var>. The lower level chooses a binary labeling <var>y</var> of length <var>d</var>. The feasible set <var>Y</var>(<var>x</var>) contains the labels satisfying the constraints <var>c</var>(<var>x</var>, <var>y</var>) ≤ 0. The lower level minimizes <var>g</var>, and the upper level evaluates that response using <var>f</var>. If several labels minimize <var>g</var>, the optimistic objective φ uses the one with the smallest <var>f</var>.</p>
+        $formulation
+        <h3>Penalize the gap to the best lower-level cost</h3>
+        <p>The best feasible lower cost is <var>v</var>(<var>x</var>). Every lower-level minimizer has zero gap, including ties. A positive penalty weight γ makes a suboptimal labeling pay for its gap. At a fixed design, Proposition 1 gives exactness when γ times the smallest positive lower-level gap covers the range of the upper cost.</p>
+        $penalty
+        <h3>Average across nearby designs</h3>
+        <p>As the design moves, the optimal labeling can switch abruptly. BiGAP samples a perturbation <var>w</var> uniformly in the <var>p</var>-dimensional unit ball, where <var>p</var> is the continuous dimension and ϱ is the smoothing radius. Averaging the penalty across those perturbations gives a smooth objective for the upper update.</p>
+        $smoothing
+        <h3>Use a discrete solver at each query</h3>
+        <p><strong>BiGAP-SFM.</strong> With no lower constraints, each perturbed design needs two submodular function minimization (SFM) calls. The first solves the penalized combination <var>g</var> + <var>f</var>/γ for a labeling <var>y</var><sub>1</sub>. The second solves <var>g</var> for <var>y</var><sub>2</sub>. Assuming submodularity of <var>g</var> and of <var>f</var> + β<var>g</var> for some β ≤ γ, both calls stay submodular. For graph-representable binary energies, each call is a minimum cut. The selected labels give the gradient below almost everywhere. The algorithm averages these gradients and takes a projected step in <var>X</var>.</p>
+        $oracle
+        <p><strong>BiGAP-PD.</strong> With coupled constraints, the two constrained values have exact Lagrangian representations when both admit exact dual support. The method alternates exact unconstrained SFM solves with multiplier updates in each dual problem. It uses the two averaged gradient estimates to update the design.</p>
+        <details class="bigap-details">
+          <summary>Convergence guarantees and their assumptions</summary>
+          <p>For fixed γ and ϱ, Theorems 1 and 2 bound the expected squared projected-gradient mapping of the smoothed penalty by ε². The SFM call counts are <strong>O(ε⁻⁴)</strong> without lower constraints and <strong>O(ε⁻⁶)</strong> with coupled constraints. The constrained bound also requires strict feasibility, exact dual support for both values, and averaged saddle regularity, which controls how close approximate dual solves get to the saddle set. Corollary 2 links this guarantee to finite-radius Goldstein stationarity of the optimistic objective when the full smoothing ball lies in the interior of <var>X</var> and the penalty is exact there, with the stated stepsize condition.</p>
+          <p><a href="$pdf#page=6">Theorems 1–2 and Corollary 2 in the paper</a></p>
+        </details>
+      </section>
+      <section id="interactive">
+        <h2>Inverse cut design</h2>
+        <p>In Section 5.1, the lower level finds the shortest cut across a 4 × 7 grid. The upper level adjusts the edge costs through <var>x</var><sub>1</sub> and <var>x</var><sub>2</sub> so that corridor 1 becomes a minimum cut, while keeping the design close to its starting point.</p>
+        $corridors
+        <div class="demo bigap-demo" data-bigap-demo>
+          <h3>Which corridor wins?</h3>
+          <div class="bigap-controls" hidden>
+            <label for="bigap-x1"><var>x</var><sub>1</sub></label><input type="range" id="bigap-x1" min="-0.6" max="0.6" step="0.01" value="0.3"><output for="bigap-x1">0.30</output>
+            <label for="bigap-x2"><var>x</var><sub>2</sub></label><input type="range" id="bigap-x2" min="-0.6" max="-0.2" step="0.01" value="-0.5"><output for="bigap-x2">−0.50</output>
+          </div>
+          <div class="bigap-lengths">
+            <div><span>Corridor 1 <small>Target</small></span><strong data-length="1">4.60</strong></div>
+            <div><span>Corridor 2</span><strong data-length="2">3.40</strong></div>
+            <div class="minimum"><span>Corridor 3</span><strong data-length="3">3.00</strong></div>
+          </div>
+          <p data-cut-result aria-live="polite">Corridor 3 is the unique minimum cut.</p>
+          <button type="button" class="button" data-bigap-optimum hidden>Try the paper’s optimum</button>
+        </div>
+        <p>At the paper’s optimum, (−0.2, −0.2), corridors 1 and 3 both cost 3.6. Corridor 1 matches the target, so optimistic tie-breaking selects it. <a href="$pdf#page=8">Section 5.1 and Figure 3</a></p>
+      </section>
+      <section id="eda">
+        <h2>Application in electronic design automation</h2>
+        <p><strong>Die-boundary calibration.</strong> On the ISPD98 <em>ibm01</em> circuit benchmark, the continuous variable <var>x</var> = (<var>n</var><sub>1</sub>, <var>n</var><sub>2</sub>, <var>b</var>) defines a line in a spectral embedding of the cells. Each cell’s position relative to the line sets its unary labeling costs. The lower level balances these costs against the cost of separating connected cells and limits the number of separated cell pairs associated with large nets. The upper level measures the Hamming distance to the K-SpecPart reference partition.</p>
+        $eda_math
+        <p>Here <var>y</var><sup>ref</sup> denotes the reference labeling, and <var>E</var><sub>≥5</sub> contains the expanded edges from nets with at least five pins.</p>
+        <div class="bigap-stats">
+          <div><strong>12,752</strong><span>binary cell labels</span></div>
+          <div><strong>442.6 ± 3.1</strong><span>Hamming error</span></div>
+          <div><strong>445.0 ± 8.6</strong><span>certified error</span></div>
+        </div>
+        <p>Across eight initializations, BiGAP-PD with three inner steps per dual solve reached the lowest mean certified error among the compared methods at 300 seconds. The score adds the reference mismatch, a dual-bound estimate of the lower-level residual, and any cut-budget violation. These results audit <var>y</var><sub>g</sub>, the response from the lower-cost dual solve. The paper evaluates <var>y</var><sub>F</sub>, the response from the penalized dual solve, separately. The paper treats <em>ibm01</em> as an empirical test beyond its constrained convergence assumptions. <a href="$pdf#page=9">Section 5.2 and Table 2</a></p>
+        $results
+        <details class="bigap-details">
+          <summary>Additional EDA experiments</summary>
+          <p><strong>OpenROAD gate sizing and placement.</strong> On the <em>gcd</em> design, the upper level adjusts placement and the lower level chooses binary gate sizes. At the shared penalty weight γ = 100, BiGAP reaches a mean penalized objective of 2.4448 versus 2.4578 for nested CMA-ES after 300 seconds. <a href="$pdf#page=39">Appendix G.1 and Table 4</a></p>
+          <p><strong>DREAMPlace-derived tier assignment.</strong> On MMS <em>adaptec1</em>, cell assignments must respect macro anchors. With 210,967 movable labels and a 50-second budget, BiGAP-PD reaches a mean audited error of 63.1 versus 161.8 for CMA-ES over eight held-out starts. <a href="$pdf#page=41">Appendix G.3 and Table 3</a></p>
+        </details>
+      </section>
+      <section id="citation">
+        <h2>Cite this work</h2>
+        <button class="button" type="button" data-copy="bibtex">Copy BibTeX</button>
+        <p class="status" role="status"></p>
+        <pre id="bibtex">$bibtex</pre>
+        <p><a href="$forum">OpenReview record</a></p>
+      </section>
+    </article>
+  </div>
+</main>

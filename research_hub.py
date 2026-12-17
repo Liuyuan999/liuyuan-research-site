@@ -3,7 +3,7 @@ CURATION=json.loads((ROOT/'content/hub-curation.json').read_text())
 FIGURES=json.loads((ROOT/'content/paper-figures.json').read_text())
 AREAS=[
  {'id':'moo','title':'Multi-objective Learning','type':'Competing objectives','question':'Cover the range of useful trade-offs.','description':'I study how the geometry of the Pareto front guides the choice of weights, from even coverage to a desired distribution of trade-offs.','papers':['surface','surf']},
- {'id':'bilevel','title':'Bilevel Optimization','type':'Nested decisions','question':'Optimize a decision through another problem.','description':'In bilevel optimization, an outer decision changes an optimized inner response. I study how curvature, update rules, and moving constraints affect the cost of learning.','papers':['efficient-penalty','pbgd-free','smoothness','blocc']},
+ {'id':'bilevel','title':'Bilevel Optimization','type':'Nested decisions','question':'Optimize a decision through another problem.','description':'In bilevel optimization, an outer decision changes an optimized inner response. I study how curvature, update rules, and moving constraints affect the cost of learning.','papers':['bigap','efficient-penalty','pbgd-free','smoothness','blocc']},
  {'id':'applications','title':'Applications','type':'Learning & behavior','question':'Speech models and LLM agents.','description':'My application work develops training targets for speech models and studies the timing and memory of LLM agents’ decisions.','papers':['retailagent','birq']}
 ]
 AREA_BY_SLUG={slug:area for area in AREAS for slug in area['papers']}

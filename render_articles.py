@@ -47,13 +47,26 @@ def authorshtml(p):
  return ', '.join('<span class="self">'+e(n)+'</span>' if n=='Liuyuan Jiang' else e(n) for n in p['authors'])
 def kicker(n,label):return f'<div class="section-kicker"><span>{n:02}</span><span>{e(label)}</span></div>'
 exec((ROOT/'render_project_pages.py').read_text())
+exec((ROOT/'render_bigap.py').read_text())
+
+def save_article(p, body):
+    schema = {
+        '@context': 'https://schema.org', '@type': 'ScholarlyArticle',
+        'name': p['title'], 'author': [{'@type': 'Person', 'name': name} for name in p['authors']],
+        'url': p['paper'], 'datePublished': str(p['year']),
+    }
+    metadata = '<script type="application/ld+json">' + json.dumps(schema).replace('<', '\\u003c') + '</script>'
+    save('papers/' + p['slug'] + '/index.html', body.replace('</head>', metadata + '</head>'), typeset=p['slug'] != 'surf')
+
 for p in PAPERS:
  s=p['slug']
  if p.get('citation_file'):save(p['citation_file'],bib(p),typeset=False)
  if not p.get('project_page',True):continue
+ if s=='bigap':
+  save_article(p, bigap_project_page(p))
+  continue
  a=A[s];t=S[s]
- body=project_page(p,a,t)
- save('papers/'+s+'/index.html',body,typeset=s!='surf')
+ save_article(p, project_page(p,a,t))
  if PUBLISH_VIDEOS:
   video=head(p['short']+' | Video storyboard', 'Narration and storyboard for '+p['title'],2,'videos/'+s+'/')+f'<main id="main" class="wrap"><article class="video-page"><a class="route-back" href="../../papers/{s}/">{e(p["short"])} project page</a><div class="video-intro"><div><p class="eyebrow" style="margin-top:30px">{e(p["short"])} / Video</p><h1>{e(t["headline"])}</h1><p class="subtitle">{e(p["title"])}</p><p class="authors">{authorshtml(p)}</p><div class="actions"><a class="button primary" href="../../papers/{s}/">Project page</a><a class="button" href="{p["paper"]}">Read the paper</a></div></div><aside class="video-meta"><p><strong>Narration and storyboard</strong>Approximately 2 minutes</p><p>Video not yet available.</p></aside></div><section aria-label="Narration and storyboard">{videohtml(p,a)}</section><section class="video-sources"><h2>Research sources</h2>{sourcehtml(p)}</section></article></main>'+footer(2)
   save('videos/'+s+'/index.html',video)
@@ -74,9 +87,6 @@ for p in PAPERS:
   # Remove only the known generated video drafts from the hosted output.
   for draft in (D/'videos'/s/'index.html', D/'resources'/f'{s}-video-script.md'):
    if draft.exists():draft.unlink()
- # Structured metadata contains only publicly sourced bibliographic facts.
- schema={'@context':'https://schema.org','@type':'ScholarlyArticle','name':p['title'],'author':[{'@type':'Person','name':n} for n in p['authors']],'url':p['paper'],'datePublished':str(p['year'])}
- f=D/'papers'/s/'index.html';v=f.read_text();f.write_text(v.replace('</head>','<script type="application/ld+json">'+json.dumps(schema).replace('<','\\u003c')+'</script></head>'))
 paths=['']+['papers/'+p['slug']+'/' for p in PAPERS if p.get('project_page',True)]
 if PUBLISH_VIDEOS:paths+=['videos/'+p['slug']+'/' for p in PAPERS if p.get('project_page',True)]
 if ORIGIN:

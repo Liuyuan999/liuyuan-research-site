@@ -113,5 +113,26 @@
       "height": 1152,
       "preview": true
     }
+  ],
+  "bigap": [
+    {
+      "file": "bigap-overview.png",
+      "width": 1194,
+      "height": 258,
+      "label": "Figure 1 · BiGAP overview",
+      "alt": "BiGAP connects discrete bilevel optimization, the value-gap penalty, randomized smoothing, and graph-cut applications.",
+      "caption": "BiGAP penalizes lower-level suboptimality and smooths the resulting scalar objective. The optimization steps still solve discrete subproblems.",
+      "source": "https://openreview.net/pdf?id=gvdDKcsWdu#page=2"
+    },
+    {
+      "file": "bigap-eda.png",
+      "width": 858,
+      "height": 762,
+      "label": "Figure 4 · Die-boundary calibration on ibm01",
+      "alt": "Certified error over 300 seconds. BiGAP with K equal to 3 or 5 reaches the lowest region of the plotted curves.",
+      "caption": "Certified error over time, shown as mean and standard deviation over eight initializations. Lower is better.",
+      "source": "https://openreview.net/pdf?id=gvdDKcsWdu#page=9",
+      "preview": true
+    }
   ]
 }

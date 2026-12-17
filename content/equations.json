@@ -144,7 +144,13 @@
     "smoothness-gradient": "G_\\eta(x)=\\frac{x-\\operatorname{Proj}_{\\mathcal X}\\!\\left(x-\\eta\\nabla F_\\gamma(x)\\right)}{\\eta}",
     "pbgd-gradient": "\\nabla F_\\gamma(x)=\\nabla_x f(x,y_\\gamma^*(x))+\\gamma\\bigl[\\nabla_x g(x,y_\\gamma^*(x))-\\nabla_x g(x,y_g^*(x))\\bigr]",
     "birq-penalty": "\\min_{\\theta} w_1F(\\theta)+w_2\\bigl(G(\\theta)-\\min_{\\theta^\\prime}G(\\theta^\\prime)\\bigr)",
-    "smoothness-value-gradient": "\\nabla v(x)=\\nabla_xg(x,y_g^*(x))+\\left\\langle\\lambda_g^*(x),\\nabla_xc(x,y_g^*(x))\\right\\rangle"
+    "smoothness-value-gradient": "\\nabla v(x)=\\nabla_xg(x,y_g^*(x))+\\left\\langle\\lambda_g^*(x),\\nabla_xc(x,y_g^*(x))\\right\\rangle",
+    "bigap-formulation": "\\min_{x\\in X}\\phi(x),\\quad \\phi(x)=\\min_{y\\in Y^\\star(x)}f(x,y),\\quad Y^\\star(x)=\\arg\\min_{y\\in Y(x)}g(x,y).",
+    "bigap-penalty": "v(x)=\\min_{y\\in Y(x)}g(x,y),\\qquad p_\\gamma(x)=\\min_{y\\in Y(x)}\\left\\{f(x,y)+\\gamma\\bigl(g(x,y)-v(x)\\bigr)\\right\\}.",
+    "bigap-smoothing": "p_\\gamma^\\varrho(x)=\\mathbb E_{w\\sim\\operatorname{Unif}(B_2^p)}\\!\\left[p_\\gamma(x+\\varrho w)\\right].",
+    "bigap-oracle": "u(x,y_1,y_2)=\\nabla_xf(x,y_1)+\\gamma\\bigl(\\nabla_xg(x,y_1)-\\nabla_xg(x,y_2)\\bigr).",
+    "bigap-corridors": "L_1=4+2x_1,\\qquad L_2=4-2x_1,\\qquad L_3=4+2x_2.",
+    "bigap-eda": "f(y)=\\sum_i |y_i-y_i^{\\rm ref}|,\\qquad c(y)=\\sum_{(i,j)\\in E_{\\ge 5}}\\mathbf{1}\\{y_i\\ne y_j\\}-1300\\le0."
   },
   "inline": {
     "O(ε⁻¹·⁵)": "\\mathcal O(\\varepsilon^{-3/2})",
