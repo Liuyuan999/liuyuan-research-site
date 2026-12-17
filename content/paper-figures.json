@@ -134,5 +134,29 @@
       "source": "https://openreview.net/pdf?id=gvdDKcsWdu#page=9",
       "preview": true
     }
+  ],
+  "auto-birq": [
+    {
+      "file": "auto-birq-figure2.png",
+      "width": 3387,
+      "height": 1677,
+      "label": "Figure 2 · Automatic layer selection",
+      "alt": "Candidate speech encoder layers supply enhanced labels and per-layer losses whose weights are learned jointly with the encoder.",
+      "caption": "Candidate layers contribute weighted losses, and the raw-input branch supplies anchoring labels.",
+      "source": "https://arxiv.org/html/2612.00731v1",
+      "preview": true
+    }
+  ],
+  "speech-pareto": [
+    {
+      "file": "speech-pareto-figure1.png",
+      "width": 2236,
+      "height": 1434,
+      "label": "Figure 1 · Preference steering in speech LLMs",
+      "alt": "EA-SURF translates a deployment preference into target distances relative to speech recognition, timestamp prediction, and translation specialists.",
+      "caption": "Specialist models anchor the geometry that guides adaptive training weights.",
+      "source": "https://arxiv.org/html/2610.27200v1#S1.F1",
+      "preview": true
+    }
   ]
 }

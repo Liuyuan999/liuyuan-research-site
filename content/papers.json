@@ -319,5 +319,61 @@
     ],
     "bib_venue": "Advances in Neural Information Processing Systems",
     "bib_volume": "37"
+  },
+  {
+    "slug": "auto-birq",
+    "short": "Auto-BiRQ",
+    "title": "Auto-BiRQ: Automatic Self-Label Selection Bilevel Random Quantization for Speech SSL",
+    "authors": [
+      "Liuyuan Jiang",
+      "Xiaodong Cui",
+      "Brian Kingsbury",
+      "Tianyi Chen",
+      "Lisha Chen"
+    ],
+    "year": 2026,
+    "venue": "Preprint",
+    "topic": "Speech representation learning",
+    "arxiv": "2612.00731",
+    "paper": "https://arxiv.org/abs/2612.00731",
+    "description": "Learn which speech encoder layer to use for generating training targets, jointly with the encoder.",
+    "project_page": false,
+    "citation_file": "resources/auto-birq.bib",
+    "bib_title": "{Auto-BiRQ}: Automatic Self-Label Selection Bilevel Random Quantization for Speech {SSL}",
+    "sources": [
+      {
+        "label": "Primary paper",
+        "url": "https://arxiv.org/abs/2612.00731"
+      }
+    ]
+  },
+  {
+    "slug": "speech-pareto",
+    "short": "EA-SURF",
+    "title": "Preference-Aware Pareto Steering for Multi-Task Speech LLMs",
+    "authors": [
+      "Liuyuan Jiang",
+      "Vishal Sunder",
+      "Samuel Thomas",
+      "Brian Kingsbury",
+      "Jeff Kuo",
+      "Lisha Chen",
+      "George Saon"
+    ],
+    "year": 2026,
+    "venue": "Preprint",
+    "topic": "Multi-objective learning",
+    "arxiv": "2610.27200",
+    "paper": "https://arxiv.org/abs/2610.27200",
+    "description": "Adapt training weights to steer a speech LLM toward a requested trade-off among speech recognition, timestamp prediction, and translation.",
+    "project_page": false,
+    "citation_file": "resources/speech-pareto.bib",
+    "bib_title": "Preference-Aware {Pareto} Steering for Multi-Task Speech {LLMs}",
+    "sources": [
+      {
+        "label": "Primary paper",
+        "url": "https://arxiv.org/abs/2610.27200"
+      }
+    ]
   }
 ]

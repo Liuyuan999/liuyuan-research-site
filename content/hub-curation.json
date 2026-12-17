@@ -1,5 +1,5 @@
 {
-  "ordering": "BiGAP leads as the latest acceptance, followed by SURFACE and the featured SURF project. Remaining papers are ordered by year and release month.",
+  "ordering": "BiGAP leads as the latest acceptance. The recent preprints follow by release month, then the featured SURF project. Remaining papers are ordered by year and release month.",
   "release_months": {
     "retailagent": "2026-08",
     "surf": "2026-05",
@@ -9,7 +9,9 @@
     "pbgd-free": "2025-07",
     "blocc": "2024-06",
     "surface": "2026-11",
-    "bigap": "2026-12"
+    "bigap": "2026-12",
+    "auto-birq": "2026-12",
+    "speech-pareto": "2026-10"
   },
   "date_sources": {
     "arxiv": "The YYMM prefix of the primary arXiv identifier records the submission month.",
@@ -24,7 +26,9 @@
     "retailagent": "RetailAgent",
     "birq": "BiRQ",
     "surface": "SURFACE",
-    "bigap": "BiGAP"
+    "bigap": "BiGAP",
+    "auto-birq": "Auto-BiRQ",
+    "speech-pareto": "EA-SURF"
   },
   "visual_evidence": {
     "surf": "Section 2 and Figures 1–2: nonuniform traversal speed and inverse arc-length CDF; Theorem 1 requires regularity and has a finite-sampling floor.",
@@ -35,11 +39,15 @@
     "smoothness": "Section III and IV, Table I: directional-derivative cancellation. Home preview is the exact toy H=x²/2+γ(y−x)² at γ=5 and F=min_y H=x²/2, not experimental data.",
     "blocc": "Section 2.1, Equation 8, Figure 1: the value-function gradient includes the multiplier contribution from moving constraints.",
     "surface": "Figure 4 and Section 5.1: the three-objective controlled example compares uniform weights with SURFACE under uniform and focused PF preferences. The homepage uses the original figure.",
-    "bigap": "Figure 1 outlines the value-gap penalty and randomized smoothing. Section 5.2 and Figure 4 report the ibm01 die-boundary calibration benchmark."
+    "bigap": "Figure 1 outlines the value-gap penalty and randomized smoothing. Section 5.2 and Figure 4 report the ibm01 die-boundary calibration benchmark.",
+    "auto-birq": "Figure 2 · Automatic layer selection",
+    "speech-pareto": "Figure 1 · Preference steering in speech LLMs"
   },
   "display_priority": [
     "bigap",
+    "auto-birq",
     "surface",
+    "speech-pareto",
     "surf"
   ],
   "direction_papers": {
@@ -78,6 +86,14 @@
     "bigap": {
       "headline": "BiGAP · Tune a design through a discrete response",
       "idea": "Keep the lower-level decisions binary while using submodular minimization and randomized smoothing to update the design."
+    },
+    "auto-birq": {
+      "headline": "Auto-BiRQ · Learn where speech targets come from",
+      "idea": "Select the labeling layer during training while keeping raw-input targets as anchors."
+    },
+    "speech-pareto": {
+      "headline": "EA-SURF · Steer a speech model toward a requested trade-off",
+      "idea": "Use task specialist models as reference points to adapt the training weights."
     }
   }
 }
