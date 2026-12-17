@@ -5,8 +5,8 @@ from string import Template
 def bigap_project_page(paper):
     pdf = e(paper['pdf'])
     sections = [
-        ('takeaway', 'TL;DR'), ('eda', 'EDA examples and results'), ('eda-fit', 'Where BiGAP fits'),
-        ('idea', 'Method'), ('interactive', 'Inverse cut design'), ('citation', 'Citation'),
+        ('takeaway', 'TL;DR'), ('eda', 'EDA motivation'), ('idea', 'Formulation and method'),
+        ('algorithm', 'Algorithm and theory'), ('experiments', 'Experiments and results'), ('citation', 'Cite this work'),
     ]
     toc = '<aside class="toc" aria-label="Page contents"><div class="eyebrow">On this page</div>'
     toc += ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in sections) + '</aside>'
@@ -19,6 +19,8 @@ def bigap_project_page(paper):
         penalty=extra_math('bigap-penalty', 'Value-gap penalty'),
         smoothing=extra_math('bigap-smoothing', 'Randomized smoothing'),
         oracle=extra_math('bigap-oracle', 'Two-solve gradient at a randomized query'),
+        update=extra_math('bigap-update', 'Projected outer update'),
+        mapping=extra_math('bigap-mapping', 'Projected-gradient mapping'),
         corridors=extra_math('bigap-corridors', 'Exact cut lengths'),
         boundary_score=extra_math('bigap-boundary-score', 'Signed boundary score'),
         sizing_cost=extra_math('bigap-sizing-cost', 'Lower-level cost · Equation 51a'),

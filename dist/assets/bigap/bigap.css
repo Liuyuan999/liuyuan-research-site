@@ -178,10 +178,42 @@
   border-radius: 6px;
   background: #f6f9fc;
 }
-.bigap-eda-cards h4 { margin: 0 0 7px; }
+.bigap-eda-cards h3 { margin: 0 0 8px; font-size: 18px; }
 .bigap-eda-cards p { margin: 0; }
+.bigap-project .bigap-boundary .bigap-details { margin-bottom: 0; }
+.bigap-project .bigap-algorithm-steps { padding-inline-start: 1.5em; }
+.bigap-project .bigap-algorithm-steps li { margin-bottom: .6em; padding-inline-start: .25em; }
+.bigap-gbar { text-decoration: overline; }
+.bigap-theory {
+  padding: clamp(14px, 2.8vw, 24px);
+  margin: 24px 0;
+  background: #f1f7f6;
+  border: 1px solid #d0e4df;
+  border-radius: 8px;
+}
+.bigap-project .bigap-theory-target { margin: 0 0 14px; }
+.bigap-theory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.bigap-theory-grid > div {
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #d0e4df;
+  border-radius: 6px;
+}
+.bigap-theory-grid h4 { margin: 0 0 5px; }
+.bigap-project .bigap-theory-grid p { margin: 0; font-size: 15px; line-height: 1.62; }
+.bigap-project .bigap-theory-grid .bigap-rate { color: #14685d; margin: 4px 0 8px; }
+.bigap-rate strong { font-size: 1.35rem; }
+.bigap-project .bigap-rate-scope { margin: 14px 0 0; font-size: 14px; line-height: 1.55; }
+.bigap-project [id="convergence"],
+.bigap-project [id="interactive"],
+.bigap-project [id="gate-sizing-demo"],
+.bigap-project [id="eda-fit"] { scroll-margin-top: 20px; }
 @media (max-width: 620px) {
-  .bigap-eda-cards { grid-template-columns: 1fr; }
+  .bigap-eda-cards, .bigap-theory-grid { grid-template-columns: 1fr; }
 }
 
 .bigap-sizing {

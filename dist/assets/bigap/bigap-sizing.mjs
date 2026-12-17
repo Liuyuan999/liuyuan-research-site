@@ -81,13 +81,15 @@ function drawPlacement(position, selectedColor, sizeLabel) {
   const mapX = x => width / 2 - 12 + (x - cell.reference[0]) * scale;
   const railX = mapX(cell.reference[0]);
   const gateY = mapY(position);
+  const switchY = mapY(switchPosition);
   rail = {bottom: railBottom, scale, gateY};
   handle.style.left = railX + 'px';
   handle.style.top = gateY + 'px';
   ctx.fillStyle = '#f3f7fb';
   ctx.fillRect(0, 0, width, height);
   ctx.setLineDash([4, 4]);
-  line(ctx, [[railX, mapY(cell.min)], [railX, mapY(cell.max)]], color.axis);
+  line(ctx, [[railX, mapY(cell.min)], [railX, switchY]], color.x2);
+  line(ctx, [[railX, switchY], [railX, mapY(cell.max)]], color.x1);
   ctx.setLineDash([]);
 
   for (const receiver of cell.receivers) {
@@ -98,6 +100,13 @@ function drawPlacement(position, selectedColor, sizeLabel) {
     dot(ctx, x, y, 4, color.ink);
   }
   label(ctx, 'Two fixed receivers', width / 2 + 7, 20);
+  ctx.setLineDash([4, 3]);
+  line(ctx, [[railX - 33, switchY], [railX + 32, switchY]], switchColor);
+  ctx.setLineDash([]);
+  dot(ctx, railX, switchY, 6.5, switchColor);
+  dot(ctx, railX, switchY, 4.5, '#fff');
+  label(ctx, 'Equal cost', railX + 36, switchY - 3, 'left', switchColor);
+  label(ctx, switchLabel, railX + 36, switchY + 12, 'left', switchColor);
 
   const gateWidth = sizeLabel === 'X2' ? 47 : 36;
   ctx.fillStyle = selectedColor;
