@@ -67,10 +67,16 @@ def publication_preview(p):
   caption='Quadratic example · joint and reduced';label='Exact quadratic toy: fixing y creates penalty-dependent curvature, while minimizing over y leaves x squared over two. This analytical example compares the two objectives.'
  svg='<svg viewBox="0 0 420 230" role="img" aria-label="'+e(label)+'">'+inside+'</svg>'
  return '<a class="pub-preview" href="'+e('papers/'+s+'/' if p.get('project_page',True) else p['paper'])+'" aria-label="'+e(p['short'])+' '+destination+'">'+svg+'<span>'+e(caption)+'</span></a>'
+def contribution_mark(paper, name):
+ return '<sup aria-label="equal contribution">*</sup>' if name in paper.get('equal_contribution',[]) else ''
+
+def contribution_note(paper, css_class='note'):
+ return f'<p class="{css_class}">* Equal contribution.</p>' if paper.get('equal_contribution') else ''
+
 def publication_row(p):
  slug=p['slug'];area=AREA_BY_SLUG[slug]
  target='papers/'+slug+'/' if p.get('project_page',True) else p['paper']
- authors=', '.join('<strong>'+e(n)+'</strong>' if n=='Liuyuan Jiang' else e(n) for n in p['authors'])
+ authors=', '.join(('<strong>'+e(n)+'</strong>' if n=='Liuyuan Jiang' else e(n))+contribution_mark(p,n) for n in p['authors'])
  links=f'<a href="{p["paper"]}">Paper</a>'
  if p.get('code'):links+=f'<a href="{p["code"]}">Code</a>'
  if p.get('citation_file'):links+=f'<a href="{e(p["citation_file"])}" download>BibTeX</a>'
@@ -79,7 +85,7 @@ def publication_row(p):
  if PUBLISH_VIDEOS and p.get('project_page',True):links+=f'<a href="videos/{slug}/">Video storyboard</a>'
  venue=e(p['venue']) if p['venue']!='Preprint' else 'arXiv preprint'
  note='<p class="pub-note">'+e(p['venue_note'])+'</p>' if p.get('venue_note') else ''
- return f'<article id="paper-{slug}" class="publication-row {area["id"]}" aria-labelledby="title-{slug}">{publication_preview(p)}<div class="pub-record"><div class="pub-overline"><span>{p["year"]}</span><span class="topic-label">{e(area["title"])}</span></div><h3 id="title-{slug}"><a href="{e(target)}">{e(p["title"])}</a></h3><p class="pub-authors">{authors}</p><p class="pub-venue">{venue}{" · "+str(p["year"]) if str(p["year"]) not in p["venue"] else ""}</p>{note}<p class="pub-summary">{e(p["description"])}</p><div class="pub-links">{links}</div></div></article>'
+ return f'<article id="paper-{slug}" class="publication-row {area["id"]}" aria-labelledby="title-{slug}">{publication_preview(p)}<div class="pub-record"><div class="pub-overline"><span>{p["year"]}</span><span class="topic-label">{e(area["title"])}</span></div><h3 id="title-{slug}"><a href="{e(target)}">{e(p["title"])}</a></h3><p class="pub-authors">{authors}</p>{contribution_note(p,"pub-note")}<p class="pub-venue">{venue}{" · "+str(p["year"]) if str(p["year"]) not in p["venue"] else ""}</p>{note}<p class="pub-summary">{e(p["description"])}</p><div class="pub-links">{links}</div></div></article>'
 def direction_paper(p):
  c=CURATION['direction_papers'][p['slug']]
  venue=p['venue'] if p['venue']!='Preprint' else 'Preprint · '+str(p['year'])

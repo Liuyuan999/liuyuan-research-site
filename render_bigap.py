@@ -4,8 +4,8 @@ from string import Template
 def bigap_project_page(paper):
     pdf = e(paper['pdf'])
     authors = [
-        '<a href="' + e(author['url']) + '">' + e(author['name']) + '</a><sup>' + str(affiliation) + '</sup>'
-        for author, affiliation in zip(paper['author_links'], (1, 2, 3, 4, 1))
+        '<a href="' + e(author['url']) + '">' + e(author['name']) + '</a>' + contribution_mark(paper, author['name'])
+        for author in paper['author_links']
     ]
     sections = [
         ('takeaway', 'TL;DR'), ('idea', 'Method'), ('interactive', 'Inverse cut design'),
@@ -16,7 +16,7 @@ def bigap_project_page(paper):
     template = Template((ROOT / 'content/bigap.html').read_text())
     body = template.substitute(
         title=e(paper['title']), authors=', '.join(authors), forum=e(paper['paper']), pdf=pdf,
-        venue=e(paper['venue']), toc=toc, bibtex=e(bib(paper)),
+        venue=e(paper['venue']), toc=toc, bibtex=e(bib(paper)), credit=contribution_note(paper),
         overview=original_paper_figure(paper, 0), results=original_paper_figure(paper, 1),
         formulation=extra_math('bigap-formulation', 'Optimistic bilevel objective'),
         penalty=extra_math('bigap-penalty', 'Value-gap penalty'),

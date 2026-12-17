@@ -49,6 +49,10 @@
         "label": "Paper PDF",
         "url": "https://openreview.net/pdf?id=gvdDKcsWdu"
       }
+    ],
+    "equal_contribution": [
+      "Liuyuan Jiang",
+      "Daiyuan Li"
     ]
   },
   {
@@ -150,7 +154,11 @@
       }
     ],
     "venue_record": "Author-provided venue update, October 8, 2026.",
-    "bib_venue": "NeurIPS 2026 Workshop on Interpreting Agent Behavior (IAB)"
+    "bib_venue": "NeurIPS 2026 Workshop on Interpreting Agent Behavior (IAB)",
+    "equal_contribution": [
+      "Yupeng Zhang",
+      "Liuyuan Jiang"
+    ]
   },
   {
     "slug": "birq",

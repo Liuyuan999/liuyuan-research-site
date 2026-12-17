@@ -44,7 +44,7 @@ def relatedhtml(p,a):
  return '<div class="pill-links">'+''.join(f'<a href="../{s}/">{e(BY[s]["short"])}</a>' for s in a['related'])+'</div>'
 S=json.loads((ROOT/'content/project-stories.json').read_text())
 def authorshtml(p):
- return ', '.join('<span class="self">'+e(n)+'</span>' if n=='Liuyuan Jiang' else e(n) for n in p['authors'])
+ return ', '.join(('<span class="self">'+e(n)+'</span>' if n=='Liuyuan Jiang' else e(n))+contribution_mark(p,n) for n in p['authors'])
 def kicker(n,label):return f'<div class="section-kicker"><span>{n:02}</span><span>{e(label)}</span></div>'
 exec((ROOT/'render_project_pages.py').read_text())
 exec((ROOT/'render_bigap.py').read_text())
