@@ -21,6 +21,7 @@ def bigap_project_page(paper):
         oracle=extra_math('bigap-oracle', 'Two-solve gradient at a randomized query'),
         corridors=extra_math('bigap-corridors', 'Exact cut lengths'),
         boundary_score=extra_math('bigap-boundary-score', 'Signed boundary score'),
+        sizing_cost=extra_math('bigap-sizing-cost', 'Lower-level cost · Equation 51a'),
         eda_math=extra_math('bigap-eda', 'Reference mismatch and cut budget'),
     )
     page = head('BiGAP | Liuyuan Jiang', paper['description'], 2, 'papers/bigap/')
@@ -30,5 +31,6 @@ def bigap_project_page(paper):
     scripts = (
         '<script src="../../assets/bigap/bigap.js" defer></script>'
         '<script type="module" src="../../assets/bigap/bigap-boundary.mjs"></script>'
+        '<script type="module" src="../../assets/bigap/bigap-sizing.mjs"></script>'
     )
     return page + body + scripts + footer(2, updated=updated)

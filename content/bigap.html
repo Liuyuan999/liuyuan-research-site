@@ -17,7 +17,7 @@
         <h2>TL;DR</h2>
         <div class="takeaway"><p><strong>Design the geometry around the discrete decisions it induces.</strong> A small move in a die boundary or a cell’s position can change which die a cell belongs to or which library size a gate should use. BiGAP uses graph cuts to evaluate those binary choices and randomized smoothing to guide the continuous design update.</p></div>
         <p>The paper tests this idea on three physical-design problems: recovering a reference die partition on ISPD98 <em>ibm01</em>, assigning cells to tiers with macro anchors on DREAMPlace-derived <em>adaptec1</em>, and refining cell positions jointly with binary gate sizes on OpenROAD <em>gcd</em>.</p>
-        <p class="bigap-quick-links"><a href="#boundary-demo-heading">Try the die-boundary demo</a><a href="#eda-fit">See where the framework fits</a></p>
+        <p class="bigap-quick-links"><a href="#boundary-demo-heading">Try the die-boundary demo</a><a href="#gate-sizing-demo">Try the gate-sizing demo</a><a href="#eda-fit">See where the framework fits</a></p>
       </section>
       <section id="eda">
         <h2>Electronic design automation</h2>
@@ -81,6 +81,42 @@
             <p>On OpenROAD <em>gcd</em>, the upper level adjusts local cell coordinates and the lower level chooses between two library sizes for each of <strong>295 gates</strong>. At the shared penalty weight γ = 100, BiGAP reaches a mean penalized objective of <strong>2.4448</strong> versus <strong>2.4578</strong> for nested CMA-ES after 300 seconds. <a href="$pdf#page=39">Appendix G.1 and Table 4</a></p>
           </div>
         </div>
+        <figure class="bigap-sizing" data-sizing-demo hidden aria-labelledby="gate-sizing-demo">
+          <figcaption>
+            <h3 id="gate-sizing-demo">Move a cell and watch its gate size change</h3>
+            <p>Move NOR gate <code>_509_</code> vertically in the OpenROAD <em>gcd</em> placement. Farther from its two receivers, it drives a longer wire. Does the stronger gate save enough delay to justify its extra area and leakage?</p>
+          </figcaption>
+          <div class="bigap-sizing-controls">
+            <label for="bigap-sizing-position">Vertical cell coordinate <var>x</var><sub>i2</sub> <span>(µm)</span></label>
+            <output for="bigap-sizing-position">10.50 µm</output>
+            <input type="range" id="bigap-sizing-position" min="9.5" max="11.5" step="0.01" value="10.5">
+            <div class="bigap-sizing-presets">
+              <button type="button" class="button" data-size-position="far">Move farther from receivers</button>
+              <button type="button" class="button" data-size-position="near">Move closer to receivers</button>
+            </div>
+          </div>
+          <div class="bigap-sizing-panels">
+            <div>
+              <h4>Cell placement and wire load</h4>
+              <canvas width="320" height="208" aria-hidden="true"></canvas>
+              <p>Outgoing wire capacitance <strong data-size-wire></strong></p>
+            </div>
+            <div>
+              <h4>Cost of choosing X2 over X1</h4>
+              <canvas width="320" height="208" aria-hidden="true"></canvas>
+              <p>Change in <var>g</var>(<var>x</var>, <var>y</var>) <strong data-size-gap></strong></p>
+            </div>
+          </div>
+          <p class="bigap-sizing-result" data-size-result role="status"></p>
+          <p class="note">The graph plots the change in the lower-level objective when <var>y</var><sub>i</sub> changes from 0 (X1) to 1 (X2). A negative change favors X2. The comparison holds all other cell positions and sizes fixed at the reference placement and library choices. <a href="$code/blob/a17019952d832eaf415c56ad0dd2cb9585e259ca/openroad/data/gcd_instance.json">Benchmark input</a></p>
+          <details class="bigap-details">
+            <summary>The lower-level comparison</summary>
+            <p>In Appendix G.1, the placement <var>x</var> collects cell centers <var>x</var><sub>i</sub>, and <var>y</var> collects binary size choices <var>y</var><sub>i</sub>. Moving the gate changes the smoothed lengths ℓ<sub>ij</sub>(<var>x</var>) in its RC load. X2 has lower output resistance, while its larger input capacitance loads the upstream gates. The comparison accounts for both effects in <var>T</var>(<var>x</var>, <var>y</var>), the weighted sum of stage delays, as well as area <var>A</var>(<var>y</var>) and leakage <var>P</var>(<var>y</var>).</p>
+            $sizing_cost
+            <p>The reference quantities <var>T</var><sup>0</sup>, <var>A</var><sup>0</sup>, and <var>P</var><sup>0</sup> are evaluated at <var>x</var><sup>ref</sup> with all eligible cells at X1. You choose the position in this example. BiGAP also updates the placement against the upper objective <var>f</var> and allows all eligible size labels to change. <a href="$pdf#page=38">Appendix G.1, Equations 49–51</a></p>
+          </details>
+        </figure>
+        <noscript><p>With the other cells fixed, this gate’s X2 size has lower modeled cost at <var>x</var><sub>i2</sub> = 9.50 µm. X1 has lower cost at 11.50 µm.</p></noscript>
       </section>
       <section id="eda-fit">
         <h2>Where BiGAP could fit in an EDA flow</h2>

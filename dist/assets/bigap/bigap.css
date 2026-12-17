@@ -183,3 +183,67 @@
 @media (max-width: 620px) {
   .bigap-eda-cards { grid-template-columns: 1fr; }
 }
+
+.bigap-sizing {
+  margin: 20px 0 10px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f7f9fc;
+}
+.bigap-sizing figcaption p { margin: 0 0 14px; }
+.bigap-sizing-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  max-width: 34rem;
+  margin: 0 0 16px;
+}
+.bigap-sizing-controls label { font-weight: 650; }
+.bigap-sizing-controls label span { font-weight: normal; }
+.bigap-sizing-controls output { font-variant-numeric: tabular-nums; }
+.bigap-sizing-controls input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.bigap-sizing-presets {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bigap-sizing-presets .button { padding: 5px 9px; }
+.bigap-sizing-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.bigap-sizing-panels > div {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+}
+.bigap-sizing-panels h4 { margin: 0 0 8px; }
+.bigap-sizing-panels canvas { width: 100%; height: 208px; display: block; margin-top: auto; }
+.bigap-sizing .bigap-sizing-panels p {
+  margin: 8px 0 0;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.bigap-sizing .bigap-sizing-result {
+  border-left: 3px solid var(--sizing-choice, var(--blue));
+  background: white;
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-size: .95rem;
+  line-height: 1.6;
+}
+.bigap-sizing .bigap-details { margin-bottom: 0; }
+@media (max-width: 550px) {
+  .bigap-sizing-panels { grid-template-columns: 1fr; }
+}

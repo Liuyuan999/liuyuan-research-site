@@ -151,6 +151,7 @@
     "bigap-oracle": "u(x,y_1,y_2)=\\nabla_xf(x,y_1)+\\gamma\\bigl(\\nabla_xg(x,y_1)-\\nabla_xg(x,y_2)\\bigr).",
     "bigap-corridors": "L_1=4+2x_1,\\qquad L_2=4-2x_1,\\qquad L_3=4+2x_2.",
     "bigap-boundary-score": "s_i(x)=(n_1,n_2)^\\top r_i-b.",
+    "bigap-sizing-cost": "g(x,y)=\\frac{T(x,y)}{T^0}+0.01\\frac{A(y)}{A^0}+0.01\\frac{P(y)}{P^0}.",
     "bigap-eda": "f(y)=\\sum_i |y_i-y_i^{\\rm ref}|,\\qquad c(y)=\\sum_{(i,j)\\in E_{\\ge 5}}\\mathbf{1}\\{y_i\\ne y_j\\}-1300\\le0."
   },
   "inline": {
