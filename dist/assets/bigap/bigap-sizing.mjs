@@ -4,6 +4,7 @@ const demo = document.querySelector('[data-sizing-demo]');
 const slider = demo.querySelector('input[type="range"]');
 const positionLabel = demo.querySelector('output');
 const [placement, chart] = demo.querySelectorAll('canvas');
+const handle = demo.querySelector('[data-sizing-handle]');
 const wireLabel = demo.querySelector('[data-size-wire]');
 const gapLabel = demo.querySelector('[data-size-gap]');
 const result = demo.querySelector('[data-size-result]');
@@ -14,6 +15,26 @@ const curve = Array.from({length: 101}, (_, i) => {
   return [position, sizeAt(position).costChange * 1e6];
 });
 const ticks = [-10, 0, 10, 20];
+const switchPosition = findSizeSwitch();
+const switchColor = '#69457f';
+const switchLabel = switchPosition.toFixed(3) + ' µm';
+demo.querySelector('[data-size-switch]').textContent = switchLabel;
+
+let rail;
+let drag;
+
+function findSizeSwitch() {
+  // Both receivers are above the track, so raising the gate shortens the wire
+  // and increases the cost of X2 relative to X1 throughout this interval.
+  let lower = cell.min;
+  let upper = cell.max;
+  while (upper - lower > 1e-9) {
+    const center = (lower + upper) / 2;
+    if (sizeAt(center).costChange < 0) lower = center;
+    else upper = center;
+  }
+  return (lower + upper) / 2;
+}
 
 function prepareCanvas(canvas) {
   const {width, height} = canvas.getBoundingClientRect();
@@ -53,11 +74,16 @@ function drawPlacement(position, selectedColor, sizeLabel) {
   const view = prepareCanvas(placement);
   if (!view) return;
   const {ctx, width, height} = view;
-  const scale = (height - 68) / (cell.receivers[0].position[1] - cell.min);
-  const mapY = y => height - 32 - (y - cell.min) * scale;
+  const railBottom = height - 34;
+  const railTop = 76;
+  const scale = (railBottom - railTop) / (cell.max - cell.min);
+  const mapY = y => railBottom - (y - cell.min) * scale;
   const mapX = x => width / 2 - 12 + (x - cell.reference[0]) * scale;
   const railX = mapX(cell.reference[0]);
   const gateY = mapY(position);
+  rail = {bottom: railBottom, scale, gateY};
+  handle.style.left = railX + 'px';
+  handle.style.top = gateY + 'px';
   ctx.fillStyle = '#f3f7fb';
   ctx.fillRect(0, 0, width, height);
   ctx.setLineDash([4, 4]);
@@ -66,7 +92,8 @@ function drawPlacement(position, selectedColor, sizeLabel) {
 
   for (const receiver of cell.receivers) {
     const x = mapX(receiver.position[0]);
-    const y = mapY(receiver.position[1]);
+    // Leave room to drag by giving the legal travel more vertical space.
+    const y = railTop + (cell.max - receiver.position[1]) * 12;
     line(ctx, [[railX, gateY], [x, y]], color.line, 2);
     dot(ctx, x, y, 4, color.ink);
   }
@@ -90,10 +117,11 @@ function drawChart(position, reading, selectedColor) {
   const mapX = x => left + (x - domain[0]) / (domain[1] - domain[0]) * (right - left);
   const mapY = v => bottom - (v - ticks[0]) / (ticks.at(-1) - ticks[0]) * (bottom - top);
   const zero = mapY(0);
-  ctx.fillStyle = '#eaf2fb';
-  ctx.fillRect(left, top, right - left, zero - top);
+  const switchX = mapX(switchPosition);
   ctx.fillStyle = '#e8f3f0';
-  ctx.fillRect(left, zero, right - left, bottom - zero);
+  ctx.fillRect(left, top, switchX - left, bottom - top);
+  ctx.fillStyle = '#eaf2fb';
+  ctx.fillRect(switchX, top, right - switchX, bottom - top);
   for (const tick of ticks) {
     const y = mapY(tick);
     line(ctx, [[left, y], [right, y]], tick === 0 ? color.axis : '#cfdae6');
@@ -103,7 +131,16 @@ function drawChart(position, reading, selectedColor) {
   line(ctx, plotPoints, color.ink, 2);
   const pointX = mapX(position);
   line(ctx, [[pointX, top], [pointX, bottom]], color.axis);
+  ctx.setLineDash([4, 3]);
+  line(ctx, [[switchX, top], [switchX, bottom]], switchColor);
+  ctx.setLineDash([]);
   dot(ctx, pointX, mapY(reading.costChange * 1e6), 5, selectedColor);
+  dot(ctx, switchX, zero, 6.5, switchColor);
+  dot(ctx, switchX, zero, 4.5, '#fff');
+  label(ctx, 'Equal cost', switchX + 9, zero + 16, 'left', switchColor);
+  label(ctx, switchLabel, switchX + 9, zero + 31, 'left', switchColor);
+  label(ctx, 'X2', (left + switchX) / 2, top + 16, 'center', color.x2);
+  label(ctx, 'X1', (switchX + right) / 2, top + 16, 'center', color.x1);
   for (const x of [domain[0], cell.reference[1], domain[1]]) {
     label(ctx, x.toFixed(1), mapX(x), bottom + 16);
   }
@@ -131,6 +168,28 @@ function render() {
   drawPlacement(position, selectedColor, sizeLabel);
   drawChart(position, reading, selectedColor);
 }
+
+handle.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || drag) return;
+  const offset = event.clientY - placement.getBoundingClientRect().top - rail.gateY;
+  drag = {pointerId: event.pointerId, offset};
+  handle.setPointerCapture(event.pointerId);
+  handle.setAttribute('data-dragging', '');
+});
+
+handle.addEventListener('pointermove', event => {
+  if (event.pointerId !== drag?.pointerId) return;
+  const y = event.clientY - placement.getBoundingClientRect().top - drag.offset;
+  const position = cell.min + (rail.bottom - y) / rail.scale;
+  slider.value = String(position);
+  render();
+});
+
+handle.addEventListener('lostpointercapture', event => {
+  if (event.pointerId !== drag?.pointerId) return;
+  drag = undefined;
+  handle.removeAttribute('data-dragging');
+});
 
 slider.addEventListener('input', render);
 for (const button of demo.querySelectorAll('[data-size-position]')) {

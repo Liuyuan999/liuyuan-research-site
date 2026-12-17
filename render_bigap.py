@@ -26,11 +26,12 @@ def bigap_project_page(paper):
     )
     page = head('BiGAP | Liuyuan Jiang', paper['description'], 2, 'papers/bigap/')
     css_revision = sha256((D / 'assets/bigap/bigap.css').read_bytes()).hexdigest()[:12]
+    sizing_revision = sha256((D / 'assets/bigap/bigap-sizing.mjs').read_bytes()).hexdigest()[:12]
     page = page.replace('</head>', f'<link rel="stylesheet" href="../../assets/bigap/bigap.css?v={css_revision}"></head>')
     updated = date.fromisoformat(SITE['page_updated']['papers/bigap/']).strftime('%B %-d, %Y')
     scripts = (
         '<script src="../../assets/bigap/bigap.js" defer></script>'
         '<script type="module" src="../../assets/bigap/bigap-boundary.mjs"></script>'
-        '<script type="module" src="../../assets/bigap/bigap-sizing.mjs"></script>'
+        f'<script type="module" src="../../assets/bigap/bigap-sizing.mjs?v={sizing_revision}"></script>'
     )
     return page + body + scripts + footer(2, updated=updated)

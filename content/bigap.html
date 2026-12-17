@@ -84,7 +84,7 @@
         <figure class="bigap-sizing" data-sizing-demo hidden aria-labelledby="gate-sizing-demo">
           <figcaption>
             <h3 id="gate-sizing-demo">Move a cell and watch its gate size change</h3>
-            <p>Move NOR gate <code>_509_</code> vertically in the OpenROAD <em>gcd</em> placement. Farther from its two receivers, it drives a longer wire. Does the stronger gate save enough delay to justify its extra area and leakage?</p>
+            <p>Drag NOR gate <code>_509_</code> along the dashed track or use the slider. In this OpenROAD <em>gcd</em> placement, the wire gets shorter as the gate moves toward its receivers. Watch where the preferred size switches.</p>
           </figcaption>
           <div class="bigap-sizing-controls">
             <label for="bigap-sizing-position">Vertical cell coordinate <var>x</var><sub>i2</sub> <span>(µm)</span></label>
@@ -98,7 +98,10 @@
           <div class="bigap-sizing-panels">
             <div>
               <h4>Cell placement and wire load</h4>
-              <canvas width="320" height="208" aria-hidden="true"></canvas>
+              <div class="bigap-sizing-placement" aria-hidden="true">
+                <canvas width="320" height="208"></canvas>
+                <span class="bigap-sizing-handle" data-sizing-handle></span>
+              </div>
               <p>Outgoing wire capacitance <strong data-size-wire></strong></p>
             </div>
             <div>
@@ -108,7 +111,7 @@
             </div>
           </div>
           <p class="bigap-sizing-result" data-size-result role="status"></p>
-          <p class="note">The graph plots the change in the lower-level objective when <var>y</var><sub>i</sub> changes from 0 (X1) to 1 (X2). A negative change favors X2. The comparison holds all other cell positions and sizes fixed at the reference placement and library choices. <a href="$code/blob/a17019952d832eaf415c56ad0dd2cb9585e259ca/openroad/data/gcd_instance.json">Benchmark input</a></p>
+          <p class="note">The graph plots the change in the lower-level objective when <var>y</var><sub>i</sub> changes from 0 (X1) to 1 (X2). X2 has lower cost to the left of the marked switch and X1 has lower cost to the right. The two sizes tie at <var>x</var><sub>i2</sub> ≈ <strong data-size-switch></strong>. The comparison holds all other cell positions and sizes fixed at the reference placement and library choices. <a href="$code/blob/a17019952d832eaf415c56ad0dd2cb9585e259ca/openroad/data/gcd_instance.json">Benchmark input</a></p>
           <details class="bigap-details">
             <summary>The lower-level comparison</summary>
             <p>In Appendix G.1, the placement <var>x</var> collects cell centers <var>x</var><sub>i</sub>, and <var>y</var> collects binary size choices <var>y</var><sub>i</sub>. Moving the gate changes the smoothed lengths ℓ<sub>ij</sub>(<var>x</var>) in its RC load. X2 has lower output resistance, while its larger input capacitance loads the upstream gates. The comparison accounts for both effects in <var>T</var>(<var>x</var>, <var>y</var>), the weighted sum of stage delays, as well as area <var>A</var>(<var>y</var>) and leakage <var>P</var>(<var>y</var>).</p>
