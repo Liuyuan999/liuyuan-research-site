@@ -59,9 +59,48 @@
       </section>
       <section id="eda">
         <h2>Application in electronic design automation</h2>
-        <p><strong>Die-boundary calibration.</strong> On the ISPD98 <em>ibm01</em> circuit benchmark, the continuous variable <var>x</var> = (<var>n</var><sub>1</sub>, <var>n</var><sub>2</sub>, <var>b</var>) defines a line in a spectral embedding of the cells. Each cell’s position relative to the line sets its unary labeling costs. The lower level balances these costs against the cost of separating connected cells and limits the number of separated cell pairs associated with large nets. The upper level measures the Hamming distance to the K-SpecPart reference partition.</p>
+        <p><strong>Die-boundary calibration.</strong> Imagine assigning circuit cells to two dies. The upper level chooses a line in a spectral embedding, where each cell has coordinates <var>r</var><sub>i</sub>. The design <var>x</var> = (<var>n</var><sub>1</sub>, <var>n</var><sub>2</sub>, <var>b</var>) gives each cell a signed score. A positive score favors <var>y</var><sub>i</sub> = 1 and a negative score favors <var>y</var><sub>i</sub> = 0.</p>
+        $boundary_score
+        <p>The lower level uses those preferences as assignment costs. It also charges for separating connected cells and limits separated pairs from large nets. Moving the line changes the assignment costs, and the lower level can respond by changing several binary labels at once.</p>
+        <figure class="bigap-boundary" data-boundary-demo hidden aria-labelledby="boundary-demo-heading">
+          <figcaption>
+            <h3 id="boundary-demo-heading">Move the die boundary</h3>
+            <p>Start by increasing <var>b</var> to move the dashed line. Change <var>n</var><sub>1</sub> and <var>n</var><sub>2</sub> to adjust its orientation and the strength of the assignment preferences. Toggle the cut budget to see when the partition follows those preferences.</p>
+          </figcaption>
+          <div class="bigap-boundary-controls">
+            <div><label for="bigap-boundary-n1"><var>n</var><sub>1</sub></label><output for="bigap-boundary-n1">1.00</output><input type="range" id="bigap-boundary-n1" min="-1.5" max="1.5" step="0.05" value="1"></div>
+            <div><label for="bigap-boundary-n2"><var>n</var><sub>2</sub></label><output for="bigap-boundary-n2">0.00</output><input type="range" id="bigap-boundary-n2" min="-1.5" max="1.5" step="0.05" value="0"></div>
+            <div><label for="bigap-boundary-b"><var>b</var></label><output for="bigap-boundary-b">0.00</output><input type="range" id="bigap-boundary-b" min="-0.8" max="0.8" step="0.02" value="0"></div>
+          </div>
+          <div class="bigap-boundary-actions">
+            <label><input type="checkbox" data-boundary-budget checked> Limit the five-pin net to four separated pairs</label>
+            <button type="button" class="button">Reset boundary</button>
+          </div>
+          <div class="bigap-boundary-plots">
+            <div>
+              <h4>Boundary preferences</h4>
+              <canvas role="img" aria-label="Cell locations, the die boundary, and each cell's preferred die from its signed boundary score.">Cell preferences from the boundary score.</canvas>
+              <p><strong data-boundary-preferred-count></strong><br><span data-boundary-preferred-cuts></span></p>
+            </div>
+            <div>
+              <h4>Optimized partition <var>y</var></h4>
+              <canvas role="img" aria-label="The same cells with their optimized die assignments. Rings identify cells assigned to the other die from their boundary preference.">Optimized die assignments.</canvas>
+              <p><strong data-boundary-solved-count></strong><br><span data-boundary-solved-cuts></span></p>
+            </div>
+          </div>
+          <ul class="bigap-boundary-legend" aria-label="Plot legend">
+            <li><span class="die-zero"></span>Die 0</li>
+            <li><span class="die-one"></span>Die 1</li>
+            <li><span class="cut-edge"></span>Separated pair from the five-pin net</li>
+            <li><span class="assignment-ring"></span>Assigned against boundary preference</li>
+          </ul>
+          <p class="bigap-boundary-status" data-boundary-status role="status"></p>
+          <p class="note">This example solves the lower-level problem exactly by enumerating all assignments of 10 synthetic cells. It uses the paper’s assignment costs and graph weights, with an illustrative four-pair cap. Cells on the line have equal unary costs and appear as die 0 in the preference view.</p>
+        </figure>
+        <noscript><p>The interactive boundary comparison requires JavaScript. At the starting boundary, the cell preferences separate six pairs in the five-pin net, and the four-pair cap changes one assignment.</p></noscript>
+        <h3>Calibrating the boundary on <em>ibm01</em></h3>
+        <p>In the benchmark, the upper level searches for a boundary whose resulting partition matches the K-SpecPart reference <var>y</var><sup>ref</sup> as closely as possible. The paper counts mismatched labels with <var>f</var>(<var>y</var>) and limits separated pairs in <var>E</var><sub>≥5</sub>, the clique expansion of nets with at least five pins.</p>
         $eda_math
-        <p>Here <var>y</var><sup>ref</sup> denotes the reference labeling, and <var>E</var><sub>≥5</sub> contains the expanded edges from nets with at least five pins.</p>
         <div class="bigap-stats">
           <div><strong>12,752</strong><span>binary cell labels</span></div>
           <div><strong>442.6 ± 3.1</strong><span>Hamming error</span></div>

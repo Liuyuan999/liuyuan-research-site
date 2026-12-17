@@ -9,7 +9,7 @@ def bigap_project_page(paper):
     ]
     sections = [
         ('takeaway', 'TL;DR'), ('idea', 'Method'), ('interactive', 'Inverse cut design'),
-        ('eda', 'EDA results'), ('citation', 'Citation'),
+        ('eda', 'EDA example and results'), ('citation', 'Citation'),
     ]
     toc = '<aside class="toc" aria-label="Page contents"><div class="eyebrow">On this page</div>'
     toc += ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in sections) + '</aside>'
@@ -23,9 +23,14 @@ def bigap_project_page(paper):
         smoothing=extra_math('bigap-smoothing', 'Randomized smoothing'),
         oracle=extra_math('bigap-oracle', 'Two-solve gradient at a randomized query'),
         corridors=extra_math('bigap-corridors', 'Exact cut lengths'),
+        boundary_score=extra_math('bigap-boundary-score', 'Signed boundary score'),
         eda_math=extra_math('bigap-eda', 'Reference mismatch and cut budget'),
     )
     page = head('BiGAP | Liuyuan Jiang', paper['description'], 2, 'papers/bigap/')
     page = page.replace('</head>', '<link rel="stylesheet" href="../../assets/bigap/bigap.css"></head>')
     updated = date.fromisoformat(SITE['page_updated']['papers/bigap/']).strftime('%B %-d, %Y')
-    return page + body + '<script src="../../assets/bigap/bigap.js" defer></script>' + footer(2, updated=updated)
+    scripts = (
+        '<script src="../../assets/bigap/bigap.js" defer></script>'
+        '<script type="module" src="../../assets/bigap/bigap-boundary.mjs"></script>'
+    )
+    return page + body + scripts + footer(2, updated=updated)

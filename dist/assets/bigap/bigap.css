@@ -68,3 +68,101 @@
   .bigap-lengths > div { padding: .5rem; }
   .bigap-lengths { gap: .35rem; }
 }
+
+.bigap-boundary {
+  margin: 24px 0 34px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f7f9fc;
+}
+.bigap-boundary figcaption p { margin: 0 0 18px; }
+.bigap-boundary-controls, .bigap-boundary-plots {
+  display: grid;
+  gap: 12px;
+}
+.bigap-boundary-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bigap-boundary-controls > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 5px;
+  row-gap: 4px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+}
+.bigap-boundary-controls label { font-weight: 650; }
+.bigap-boundary-controls output { font-variant-numeric: tabular-nums; }
+.bigap-boundary-controls input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.bigap-boundary-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.bigap-boundary-actions label { font-size: .9rem; }
+.bigap-boundary-actions input { accent-color: var(--teal); }
+.bigap-boundary-actions .button { padding: 7px 12px; }
+.bigap-boundary-plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bigap-boundary-plots > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.bigap-boundary-plots h4 { font-size: 1rem; margin: 0 0 7px; }
+.bigap-boundary-plots canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.35;
+  margin-top: auto;
+}
+.bigap-boundary .bigap-boundary-plots p {
+  margin: 8px 0 0;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.bigap-boundary-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding: 0;
+  list-style: none;
+  margin: 14px 0;
+}
+.bigap-boundary .bigap-boundary-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.bigap-boundary-legend span { display: inline-block; flex: none; width: 9px; height: 9px; }
+.bigap-boundary-legend .die-zero { border-radius: 50%; background: #2853a3; }
+.bigap-boundary-legend .die-one { transform: rotate(45deg); background: #087468; }
+.bigap-boundary-legend .cut-edge { width: 15px; height: 2px; background: #a9531f; }
+.bigap-boundary-legend .assignment-ring { border: 1.5px solid #784b26; border-radius: 50%; }
+.bigap-boundary .bigap-boundary-status {
+  padding: 10px 12px;
+  background: #e4f2ee;
+  border-left: 3px solid #087468;
+  font-size: .95rem;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.bigap-boundary .note { margin: 10px 0 0; }
+@media (max-width: 550px) {
+  .bigap-boundary-plots { grid-template-columns: 1fr; }
+}
