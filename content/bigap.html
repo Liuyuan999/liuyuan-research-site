@@ -15,14 +15,72 @@
     <article class="article">
       <section id="takeaway">
         <h2>TL;DR</h2>
-        <div class="takeaway"><p><strong>How do you optimize a design when a small move can flip a discrete decision?</strong> BiGAP adds a penalty for choosing a suboptimal lower-level response, then averages the penalized objective over nearby designs. Each query still uses a discrete solver. The paper gives submodular minimization algorithms and stationarity guarantees for problems with and without coupled lower-level constraints.</p></div>
-        <p>The upper level chooses a design <var>x</var> with <var>p</var> continuous coordinates in 𝒳 ⊂ ℝ<sup><var>p</var></sup>. The lower level chooses <var>y</var> with <var>d</var> binary decisions from 𝒴 = {0, 1}<sup><var>d</var></sup> to minimize <var>g</var>(<var>x</var>, <var>y</var>) subject to the coupled constraints <var>c</var>(<var>x</var>, <var>y</var>) ≤ 0. The upper-level objective <var>f</var>(<var>x</var>, <var>y</var>) evaluates the resulting design. If several labels minimize <var>g</var>, the optimistic value φ(<var>x</var>) uses the smallest <var>f</var> among those labels.</p>
+        <div class="takeaway bigap-takeaway">
+          <ul>
+            <li><strong>Motivation.</strong> In electronic design automation (EDA), a small change in cell position or die boundary can abruptly switch the best gate size or partition. Such discrete responses can make the upper-level objective nonsmooth or even discontinuous.</li>
+            <li><strong>BiGAP.</strong> Penalize the difference between a discrete response’s lower-level cost and the best attainable lower-level cost. Average the resulting objective over nearby designs to guide gradient updates. Each discrete solver call is an exact submodular function minimization (SFM), which can be a graph cut.</li>
+            <li><strong>Theory.</strong> At a fixed design, a sufficiently large penalty weight recovers the original bilevel value. Under the paper’s conditions, the algorithms reach approximate stationarity of the smoothed penalty with 𝒪(ε<sup>−4</sup>) SFM calls without coupled lower-level constraints and 𝒪(ε<sup>−6</sup>) with them, for target accuracy ε. <a href="#convergence">Convergence guarantees</a></li>
+            <li><strong>EDA results.</strong> On ISPD98 <em>ibm01</em>, BiGAP-PD produces the smallest mean partition mismatch among the tested methods after 300 seconds (about 443 of 12,752 cell assignments). We also evaluate joint placement and sizing of 295 gates and tier assignment of over 210,000 cells and macros. <a href="#experiments">Results</a></li>
+          </ul>
+        </div>
+        <p>The upper level chooses a design <var>x</var> with <var>p</var> continuous coordinates in 𝒳 ⊂ ℝ<sup><var>p</var></sup>. Given <var>x</var>, the lower level minimizes <var>g</var>(<var>x</var>, <var>y</var>) over <var>d</var> binary decisions <var>y</var> ∈ 𝒴 = {0, 1}<sup><var>d</var></sup> subject to <var>c</var>(<var>x</var>, <var>y</var>) ≤ 0. The set 𝒴<sup>⋆</sup>(<var>x</var>) contains all optimal lower-level responses. When several lower-level responses tie, the upper-level value φ(<var>x</var>) is the smallest upper-level cost <var>f</var>(<var>x</var>, <var>y</var>) among them.</p>
         $formulation
         <p class="bigap-quick-links"><a href="#boundary-demo-heading">Try die partitioning</a><a href="#gate-sizing-demo">Try gate sizing</a><a href="#convergence">Read the guarantees</a><a href="#smoothing-demo">Explore smoothing</a></p>
       </section>
       <section id="eda">
         <h2>EDA examples as motivation</h2>
-        <p>In electronic design automation (EDA), cell positions and die boundaries can move continuously, while many circuit decisions are discrete. Moving a die boundary can change several cell assignments. Moving a gate changes how much wire it drives and can make a different library size preferable. In both examples, the design <var>x</var> changes the cost of a binary choice <var>y</var>.</p>
+        <h3>From a hardware description to a chip layout</h3>
+        <p>Digital chip design starts with a register-transfer-level (RTL) hardware description, such as Verilog, and requirements for timing, power, and area. Synthesis converts the design into interconnected gates. Physical design determines where those gates go and how they are wired. The final layout is commonly delivered in GDSII format, which describes the shapes to be manufactured.</p>
+        <figure class="bigap-chip-flow" aria-labelledby="bigap-chip-flow-title">
+          <figcaption id="bigap-chip-flow-title">A typical digital chip implementation flow</figcaption>
+          <ol class="bigap-flow-stages">
+            <li>
+              <h4>Logic synthesis</h4>
+              <p>Map hardware logic to gates from a cell library and produce a netlist of their connections.</p>
+            </li>
+            <li class="bigap-flow-focus">
+              <h4>Floorplanning</h4>
+              <p>Set the chip outline, place large blocks and input/output pins, and plan power delivery.</p>
+              <a href="#boundary-demo-heading">Related: die and tier planning ↓</a>
+            </li>
+            <li class="bigap-flow-focus">
+              <h4>Placement</h4>
+              <p>Choose cell coordinates, adjust gate sizes and buffers, and align cells to legal sites.</p>
+              <a href="#gate-sizing-demo">Placement and sizing example ↓</a>
+            </li>
+            <li>
+              <h4>Clock-tree synthesis</h4>
+              <p>Construct a network that distributes the clock signal to sequential logic.</p>
+            </li>
+            <li>
+              <h4>Routing</h4>
+              <p>Choose paths and layers for the metal wires that connect the cells.</p>
+            </li>
+            <li>
+              <h4>Finishing and signoff</h4>
+              <p>Check timing and layout rules, verify circuit connectivity, and generate the chip layout.</p>
+            </li>
+          </ol>
+          <p class="bigap-flow-caption">Source: <a href="https://openroad-flow-scripts.readthedocs.io/en/latest/mainREADME.html">OpenROAD’s RTL-to-GDSII flow</a>. Partition and tier assignment are related planning decisions in multi-die designs.</p>
+        </figure>
+        <h3>Why continuous and discrete decisions belong together</h3>
+        <p>Chip implementation repeatedly revisits design choices to improve power, performance, and area. For example, OpenROAD’s timing-driven global placer invokes a gate-sizing and buffering tool to assess timing during placement. After replacing a cell with a different library variant, detailed placement can move cells back onto legal sites. <a href="https://openroad.readthedocs.io/en/latest/main/openroad/gpl/README.html">Global placement</a> · <a href="https://openroad.readthedocs.io/en/latest/main/openroad/dpl/README.html">Detailed placement</a></p>
+        <p>Moving a gate changes its wire lengths and electrical load, which can change the best library size. A larger gate can drive a longer wire faster, but increases area, power, and the load on the preceding gates. Joint optimization of gate locations and sizes therefore gives designers more freedom to improve the circuit. <a href="https://yibolin.com/publications/papers/OPT_ICCAD2024_Du.pdf">Du et al., ICCAD 2024</a></p>
+        <div class="bigap-flow-bilevel">
+          <div>
+            <h4>Upper level: continuous design <var>x</var></h4>
+            <p>Choose the geometry or cost parameters. Evaluate the resulting design using <var>f</var>(<var>x</var>, <var>y</var>).</p>
+          </div>
+          <div class="bigap-flow-relation" aria-label="The design affects the lower-level costs and the optimal decision feeds back into the upper-level objective">
+            <span>Design affects costs ↓</span><span>↑ Best response</span>
+          </div>
+          <div>
+            <h4>Lower level: discrete response <var>y</var></h4>
+            <p>For the given <var>x</var>, choose the binary assignment that minimizes <var>g</var>(<var>x</var>, <var>y</var>) subject to design constraints.</p>
+          </div>
+        </div>
+        <p>A bilevel formulation captures this dependency when a downstream discrete optimization has its own objective and the upstream design should anticipate its best response. Near a boundary or a sizing switch, a small change in <var>x</var> can change the optimal assignment <var>y</var>. BiGAP builds its gradient updates from exact discrete minimizations, keeping the circuit decisions binary. The paper studies this structure in three physical-design models.</p>
+        <p><strong>Die and tier assignment.</strong> In a multi-die or stacked-chip design, the assignment determines on which die connected cells are placed. In the paper’s die-boundary example, the upper level calibrates continuous boundary parameters to reproduce a reference partition. The lower level assigns cells to dies while accounting for the cost of cutting their connections and a limit on connections separated by the partition.</p>
         <figure class="bigap-boundary" data-boundary-demo hidden aria-labelledby="boundary-demo-heading">
           <figcaption>
             <h3 id="boundary-demo-heading">Die-boundary calibration</h3>
@@ -64,6 +122,7 @@
           </details>
         </figure>
         <noscript><p>The interactive boundary comparison requires JavaScript. At the starting boundary, the cell preferences separate six pairs in the five-pin net, and the four-pair cap changes one assignment.</p></noscript>
+        <p><strong>Joint placement and gate sizing.</strong> In the paper’s OpenROAD <em>gcd</em> model, <var>x</var> consists of continuous cell coordinates and <var>y</var> selects between two library sizes for each eligible gate. At fixed placement, the lower objective <var>g</var> balances delay, gate area, and leakage power. The upper objective <var>f</var> also accounts for wire length and movement from the reference placement, and gives more weight to area and leakage. Moving a cell can therefore improve the upper cost by changing the best discrete size. Try that interaction below.</p>
         <figure class="bigap-sizing" data-sizing-demo hidden aria-labelledby="gate-sizing-demo">
           <figcaption>
             <h3 id="gate-sizing-demo">Move a cell and watch its gate size change</h3>

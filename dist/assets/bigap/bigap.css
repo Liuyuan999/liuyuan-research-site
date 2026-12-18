@@ -1,3 +1,8 @@
+/* The opening contribution summary uses compact, readable bullets. */
+.bigap-takeaway ul { margin: 0; padding-left: 1.25em; }
+.bigap-takeaway li + li { margin-top: 10px; }
+.bigap-takeaway li::marker { color: var(--teal); }
+
 .bigap-project .bigap-details {
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -390,3 +395,86 @@
 }
 .bigap-gradient-panel .gradient-math { display: inline-block; }
 .bigap-project #smoothing-gradient { scroll-margin-top: 100px; }
+
+.bigap-chip-flow {
+  margin: 24px 0;
+  padding: clamp(14px, 3vw, 22px);
+  background: #f7f9fc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.bigap-chip-flow figcaption { color: var(--ink); font-weight: 650; margin-bottom: 14px; font-size: 17px; }
+.bigap-flow-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  counter-reset: stage;
+  margin: 0;
+  padding: 0;
+}
+.bigap-flow-stages > li {
+  counter-increment: stage;
+  position: relative;
+  min-width: 0;
+  padding: 12px 13px 12px 38px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 5px;
+}
+.bigap-flow-stages > li::before {
+  content: counter(stage);
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9eef5;
+  color: #344258;
+  line-height: 1;
+  font-size: 11px;
+  font-weight: 700;
+}
+.bigap-flow-stages > li.bigap-flow-focus { border-color: #afd5c9; background: #edf7f3; }
+.bigap-flow-stages > li.bigap-flow-focus::before { background: #087468; color: white; }
+.bigap-project .bigap-flow-stages h4 { margin: 0 0 7px; font-size: 15px; line-height: 1.35; }
+.bigap-project .bigap-flow-stages p { margin: 0; font-size: 13px; line-height: 1.55; }
+.bigap-flow-stages a { display: inline-block; margin: 9px 0 0; font-size: 12px; line-height: 1.5; font-weight: 600; color: #14685d; }
+.bigap-project .bigap-flow-caption { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
+.bigap-flow-bilevel {
+  display: grid;
+  gap: 8px;
+  background: #f7f9fc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 20px 0;
+  padding: 16px;
+}
+.bigap-flow-bilevel > div:not(.bigap-flow-relation) {
+  border: 1px solid #c9d5e7;
+  background: #fff;
+  border-radius: 5px;
+  padding: 14px 16px;
+}
+.bigap-flow-bilevel > div:last-child { background: #edf7f3; border-color: #afd5c9; }
+.bigap-flow-bilevel h4 { margin: 0 0 5px; }
+.bigap-project .bigap-flow-bilevel p { margin: 0; font-size: 15px; line-height: 1.55; }
+.bigap-flow-relation {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  color: #14685d;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+@media (max-width: 650px) {
+  .bigap-flow-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 430px) {
+  .bigap-flow-stages { grid-template-columns: 1fr; }
+  .bigap-flow-relation { gap: 14px; flex-wrap: wrap; }
+}
