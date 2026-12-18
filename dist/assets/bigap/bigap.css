@@ -307,7 +307,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.bigap-smoothing-controls { margin-bottom: 15px; }
+.bigap-smoothing-controls {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  padding: 8px 0;
+  background: #f7f9fc;
+  margin-bottom: 7px;
+}
 .bigap-smoothing-controls > div {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -361,4 +368,25 @@
 }
 @media (max-width: 460px) {
   .bigap-smoothing-controls, .bigap-smoothing-readings { grid-template-columns: 1fr; }
+  .bigap-project #smoothing-gradient { scroll-margin-top: 160px; }
 }
+
+.bigap-gradient-panel {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.bigap-gradient-panel h4 { margin: 0 0 8px; }
+.bigap-gradient-panel canvas { width: 100%; height: 236px; display: block; }
+.bigap-smoothing-legend .gradient-second { border-top: 3px solid #354ac6; }
+.bigap-project .bigap-gradient-panel p { font-size: 14px; line-height: 1.6; margin: 8px 0 12px; }
+.bigap-project .bigap-gradient-feedback {
+  padding: 10px 12px;
+  background: #eef4f8;
+  border-left: 3px solid #354ac6;
+  margin: 12px 0 0;
+}
+.bigap-gradient-panel .gradient-math { display: inline-block; }
+.bigap-project #smoothing-gradient { scroll-margin-top: 100px; }

@@ -213,7 +213,10 @@
   "paper_inline": {
     "bigap": {
       "pγ(x)": "p_\\gamma(x)",
-      "pγϱ(x)": "p_\\gamma^\\varrho(x)"
+      "pγϱ(x)": "p_\\gamma^\\varrho(x)",
+      "∂₁pγϱ(x)": "\\partial_{x_1}p_\\gamma^\\varrho(x)",
+      "∂₂pγϱ(x)": "\\partial_{x_2}p_\\gamma^\\varrho(x)",
+      "‖𝒢η,ϱ(x)‖₂": "\\lVert\\mathcal G_{\\eta,\\varrho}(x)\\rVert_2"
     },
     "surf": {
       "f_PF(w)": "\\mathbf f_{\\mathrm{PF}}(w)",
