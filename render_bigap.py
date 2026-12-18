@@ -18,6 +18,7 @@ def bigap_project_page(paper):
         formulation=extra_math('bigap-formulation', 'Optimistic bilevel objective'),
         penalty=extra_math('bigap-penalty', 'Value-gap penalty'),
         smoothing=extra_math('bigap-smoothing', 'Randomized smoothing'),
+        local_penalty=extra_math('bigap-local-penalty', 'Penalty near the corridor switch'),
         oracle=extra_math('bigap-oracle', 'Two-solve gradient at a randomized query'),
         update=extra_math('bigap-update', 'Projected outer update'),
         mapping=extra_math('bigap-mapping', 'Projected-gradient mapping'),
@@ -35,5 +36,6 @@ def bigap_project_page(paper):
         '<script src="../../assets/bigap/bigap.js" defer></script>'
         '<script type="module" src="../../assets/bigap/bigap-boundary.mjs"></script>'
         f'<script type="module" src="../../assets/bigap/bigap-sizing.mjs?v={sizing_revision}"></script>'
+        '<script type="module" src="../../assets/bigap/bigap-smoothing.mjs"></script>'
     )
     return page + body + scripts + footer(2, updated=updated)

@@ -16,7 +16,9 @@
       <section id="takeaway">
         <h2>TL;DR</h2>
         <div class="takeaway"><p><strong>How do you optimize a design when a small move can flip a discrete decision?</strong> BiGAP adds a penalty for choosing a suboptimal lower-level response, then averages the penalized objective over nearby designs. Each query still uses a discrete solver. The paper gives submodular minimization algorithms and stationarity guarantees for problems with and without coupled lower-level constraints.</p></div>
-        <p class="bigap-quick-links"><a href="#boundary-demo-heading">Try die partitioning</a><a href="#gate-sizing-demo">Try gate sizing</a><a href="#convergence">Read the guarantees</a></p>
+        <p>The upper level chooses <var>x</var> in a continuous design set 𝒳 ⊂ ℝ<sup><var>p</var></sup>. The lower level chooses <var>y</var> from 𝒴 = {0, 1}<sup><var>d</var></sup> to minimize <var>g</var>(<var>x</var>, <var>y</var>) subject to the coupled constraints <var>c</var>(<var>x</var>, <var>y</var>) ≤ 0. The upper-level objective <var>f</var>(<var>x</var>, <var>y</var>) evaluates the resulting design. If several labels minimize <var>g</var>, the optimistic value φ(<var>x</var>) uses the smallest <var>f</var> among those labels.</p>
+        $formulation
+        <p class="bigap-quick-links"><a href="#boundary-demo-heading">Try die partitioning</a><a href="#gate-sizing-demo">Try gate sizing</a><a href="#convergence">Read the guarantees</a><a href="#smoothing-demo">Explore smoothing</a></p>
       </section>
       <section id="eda">
         <h2>EDA examples as motivation</h2>
@@ -110,9 +112,7 @@
       </section>
       <section id="idea">
         <h2>Problem formulation and method</h2>
-        <h3>A continuous design with a binary response</h3>
-        <p>The upper level chooses <var>x</var> in a continuous design set 𝒳 ⊂ ℝ<sup><var>p</var></sup>. The lower level chooses <var>y</var> from 𝒴 = {0, 1}<sup><var>d</var></sup> to minimize <var>g</var>(<var>x</var>, <var>y</var>) among the labels in 𝒴(<var>x</var>) satisfying the coupled constraints <var>c</var>(<var>x</var>, <var>y</var>) ≤ 0. The upper-level objective <var>f</var>(<var>x</var>, <var>y</var>) evaluates the resulting design. If several labels minimize <var>g</var>, the optimistic value φ(<var>x</var>) uses the smallest <var>f</var> among those labels.</p>
-        $formulation
+        <p>For the bilevel problem above, write 𝒴(<var>x</var>) for the feasible binary labels satisfying <var>c</var>(<var>x</var>, <var>y</var>) ≤ 0. A change of the design can bring different labels into the set of lower-level minimizers.</p>
         <h3>Charge a penalty for the lower-level value gap</h3>
         <p>Let <var>v</var>(<var>x</var>) be the best feasible lower-level cost. The gap <var>g</var>(<var>x</var>, <var>y</var>) − <var>v</var>(<var>x</var>) vanishes for every lower-level minimizer, including ties. BiGAP adds this gap to the upper-level objective with weight γ &gt; 0.</p>
         $penalty
@@ -160,6 +160,43 @@
           <summary>Assumptions behind the call rates</summary>
           <p>Both results use a compact convex design set, differentiable fixed-label branches on a neighborhood containing all queries, and the submodularity conditions above. The constrained rate additionally uses strict feasibility with a uniform margin, exact dual support for both constrained values, and saddle regularity to control the distance from the approximate dual solutions to the saddle sets. That last control is what converts small inner saddle gaps into small errors in the averaged outer direction. <a href="$pdf#page=7">Constrained oracle and convergence assumptions</a></p>
         </details>
+        <figure class="bigap-smoothing" data-smoothing-demo hidden aria-labelledby="smoothing-demo">
+          <figcaption>
+            <h3 id="smoothing-demo">How the smoothing radius changes a discrete switch</h3>
+            <p>In the paper’s <a href="#interactive">inverse cut design</a>, the aim is to make corridor 1 a minimum cut while staying close to <var>x</var><sub>0</sub> = (0.3, −0.5). Set γ = 0.35. Fix <var>x</var><sub>2</sub> = −0.2 and move <var>x</var><sub>1</sub> through the switch at −0.2. Increase ϱ to average the penalty over a larger disk around <var>x</var>. The kink rounds off as the disk includes designs on both sides of the switch.</p>
+          </figcaption>
+          <div class="bigap-smoothing-controls">
+            <div><label for="bigap-smoothing-radius">Smoothing radius ϱ</label><output for="bigap-smoothing-radius">0.050</output><input type="range" id="bigap-smoothing-radius" min="0" max="0.10" step="0.005" value="0.05"></div>
+            <div><label for="bigap-smoothing-x1">Design coordinate <var>x</var><sub>1</sub></label><output for="bigap-smoothing-x1">−0.200</output><input type="range" id="bigap-smoothing-x1" min="-0.34" max="-0.06" step="0.005" value="-0.2"></div>
+          </div>
+          <div class="bigap-smoothing-panels">
+            <div>
+              <h4>Randomized queries around <var>x</var></h4>
+              <canvas aria-hidden="true" data-smoothing-disk></canvas>
+              <p>Uniform averaging over the radius-ϱ disk. The dotted horizontal line is the displayed slice.</p>
+            </div>
+            <div>
+              <h4>Penalty along <var>x</var><sub>2</sub> = −0.2</h4>
+              <canvas aria-hidden="true" data-smoothing-curve></canvas>
+              <ul class="bigap-smoothing-legend"><li><span class="raw"></span><span class="legend-formula">pγ(x)</span></li><li><span class="smooth"></span><span class="legend-formula">pγϱ(x)</span></li><li><span class="minimum-mark"></span>Smoothed slice minimum</li></ul>
+            </div>
+          </div>
+          <div class="bigap-smoothing-readings">
+            <div><span>Penalty pγ(x)</span><strong data-smoothing-raw></strong></div>
+            <div><span>Smoothed pγϱ(x)</span><strong data-smoothing-value></strong></div>
+            <div><span>Smoothed slice minimum <var>x</var><sub>1</sub></span><strong data-smoothing-minimum></strong></div>
+          </div>
+          <p class="bigap-smoothing-status" data-smoothing-status aria-live="polite"></p>
+          <details class="bigap-details">
+            <summary>The exact penalty and the averaging distribution</summary>
+            <p>The corridor lengths are <var>L</var><sub>1</sub> = 4 + 2<var>x</var><sub>1</sub>, <var>L</var><sub>2</sub> = 4 − 2<var>x</var><sub>1</sub> and <var>L</var><sub>3</sub> = 4 + 2<var>x</var><sub>2</sub>. The upper objective charges for moving away from the reference <var>x</var><sub>0</sub> and for labels differing from the target cut <var>y</var><sub>tar</sub>. Throughout the displayed slice and its query disks, corridor 2 has larger cost than corridor 3, and the target labeling minimizes the penalized objective. Thus the penalty reduces to</p>
+            $local_penalty
+            <p>Here [·]<sub>+</sub> denotes the positive part. The chart computes the expectation over the uniform two-dimensional unit disk, scaled by ϱ. In the paper, the queries may leave 𝒳 and are evaluated on the smooth extension of the fixed-label objectives. The circle therefore includes points above <var>x</var><sub>2</sub> = −0.2.</p>
+            <p><a href="$pdf#page=8">Section 5.1 and the toy-instance appendix</a></p>
+          </details>
+        </figure>
+        <noscript><p>At the inverse-cut switch, averaging the value-gap penalty over a positive-radius disk replaces the kink by a differentiable transition. The interactive calculation requires JavaScript.</p></noscript>
+        <p><strong>Smoothing–accuracy trade-off.</strong> The smoothing radius controls how far the averaged gradient looks across a response switch. In the paper’s inverse-cut run, the optimal design is <var>x</var><sup>⋆</sup> = (−0.2, −0.2). Larger radii round a wider region and can move the smoothed minimum away from the original one. The plotted minimum is along the fixed-coordinate slice, while the paper optimizes both design coordinates.</p>
         <h3>When the guarantee transfers to the bilevel objective</h3>
         <p>Goldstein stationarity measures how close zero is to the convex hull of gradients from a neighborhood. Corollary 2 transfers the BiGAP-SFM bound to the nonsmooth penalty when the full radius-ϱ ball lies in the interior of 𝒳 and η<var>L</var><sub>γ</sub> ≤ ϱ, where <var>L</var><sub>γ</sub> is a Lipschitz bound for <var>p</var><sub>γ</sub>. When the penalty is locally exact on a neighborhood containing that ball, the same finite-radius guarantee applies to the optimistic objective φ. <a href="$pdf#page=6">Corollary 2 and local equivalence</a></p>
       </section>

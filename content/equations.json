@@ -145,7 +145,8 @@
     "pbgd-gradient": "\\nabla F_\\gamma(x)=\\nabla_x f(x,y_\\gamma^*(x))+\\gamma\\bigl[\\nabla_x g(x,y_\\gamma^*(x))-\\nabla_x g(x,y_g^*(x))\\bigr]",
     "birq-penalty": "\\min_{\\theta} w_1F(\\theta)+w_2\\bigl(G(\\theta)-\\min_{\\theta^\\prime}G(\\theta^\\prime)\\bigr)",
     "smoothness-value-gradient": "\\nabla v(x)=\\nabla_xg(x,y_g^*(x))+\\left\\langle\\lambda_g^*(x),\\nabla_xc(x,y_g^*(x))\\right\\rangle",
-    "bigap-formulation": "\\min_{x\\in\\mathcal X}\\phi(x),\\quad \\phi(x)=\\min_{y\\in\\mathcal Y^\\star(x)}f(x,y),\\quad \\mathcal Y^\\star(x)=\\arg\\min_{y\\in\\mathcal Y(x)}g(x,y).",
+    "bigap-formulation": "\\min_{x\\in\\mathcal X}\\ \\phi(x):=\\min_{y\\in\\mathcal Y^\\star(x)}f(x,y),\\quad\\text{s.t.}\\quad\\mathcal Y^\\star(x):=\\arg\\min_{y\\in\\mathcal Y}\\bigl\\{g(x,y):c(x,y)\\leq0\\bigr\\}.",
+    "bigap-local-penalty": "p_\\gamma(x)=\\frac12\\lVert x-x_0\\rVert_2^2+2\\gamma\\,[x_1-x_2]_+.",
     "bigap-penalty": "v(x)=\\min_{y\\in\\mathcal Y(x)}g(x,y),\\qquad p_\\gamma(x)=\\min_{y\\in\\mathcal Y(x)}\\left\\{f(x,y)+\\gamma\\bigl(g(x,y)-v(x)\\bigr)\\right\\}.",
     "bigap-update": "\\bar G^t=\\frac{1}{M}\\sum_{j=1}^M G^{t,j},\\qquad x^{t+1}=\\Pi_{\\mathcal X}\\bigl(x^t-\\eta\\bar G^t\\bigr).",
     "bigap-mapping": "\\mathcal G_{\\eta,\\varrho}(x)=\\frac{1}{\\eta}\\bigl(x-\\Pi_{\\mathcal X}(x-\\eta\\nabla p_\\gamma^\\varrho(x))\\bigr).",
@@ -210,6 +211,10 @@
     "O(T⁻¹)": "\\mathcal O(T^{-1})"
   },
   "paper_inline": {
+    "bigap": {
+      "pγ(x)": "p_\\gamma(x)",
+      "pγϱ(x)": "p_\\gamma^\\varrho(x)"
+    },
     "surf": {
       "f_PF(w)": "\\mathbf f_{\\mathrm{PF}}(w)",
       "∂f_PF(w)/∂w": "\\frac{\\partial}{\\partial w}\\mathbf f_{\\mathrm{PF}}(w)",
